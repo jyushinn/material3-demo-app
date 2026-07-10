@@ -10,11 +10,27 @@ class DisplaysScreen extends StatefulWidget {
 class _DisplaysScreenState extends State<DisplaysScreen> {
   bool _showBanner = false;
   final PageController _pageController = PageController();
+  final ScrollController _scrollbarController = ScrollController();
   int _currentPageIndex = 0;
+
+  // List selection states
+  int _selectedRadioGrouped = 1;
+  int _selectedRadioUngrouped = 1;
+  final Set<int> _checkedGrouped = {0};
+  final Set<int> _checkedUngrouped = {1};
+  late List<String> _reorderableItems;
+  ListTileControlAffinity _controlAffinity = ListTileControlAffinity.leading;
+
+  @override
+  void initState() {
+    super.initState();
+    _reorderableItems = List.generate(5, (index) => 'List Item ${String.fromCharCode(65 + index)}');
+  }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _scrollbarController.dispose();
     super.dispose();
   }
 
@@ -256,52 +272,235 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
 
           // Lists & Subheaders Card
           _buildComponentCard(
-            title: 'Lists & Subheaders (列表和小标题)',
+            title: 'Lists & Subheaders (列表与打组设计)',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text(
-                    'Subheader: Settings Group 1',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
+                // Section 1: Contained Group (打组列表 - Card)
+                Text(
+                  'Grouped Segmented List (M3 Expressive 打组与分段间距设计)',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4.0),
+                Text(
+                  'M3 Expressive utilizes segmented gaps and filled list items to define a list group. Checkboxes/Radios default to the leading edge (head), while reorder handles reside on the trailing edge (tail).',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                       Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('Control Position (单选/多选位置): '),
+                    ChoiceChip(
+                      label: const Text('Leading (头部 / 默认)'),
+                      selected: _controlAffinity == ListTileControlAffinity.leading,
+                      onSelected: (bool selected) {
+                        if (selected) {
+                          setState(() {
+                            _controlAffinity = ListTileControlAffinity.leading;
+                          });
+                        }
+                      },
                     ),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.wifi),
-                  title: const Text('1-Line ListTile'),
-                  trailing: Switch(value: true, onChanged: (v) {}),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.bluetooth),
-                  title: const Text('2-Line ListTile'),
-                  subtitle: const Text('Secondary explanatory subtitle text'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {},
-                ),
-                const Divider(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text(
-                    'Subheader: Advanced Info Group 2',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
+                    ChoiceChip(
+                      label: const Text('Trailing (尾部 / 备选)'),
+                      selected: _controlAffinity == ListTileControlAffinity.trailing,
+                      onSelected: (bool selected) {
+                        if (selected) {
+                          setState(() {
+                            _controlAffinity = ListTileControlAffinity.trailing;
+                          });
+                        }
+                      },
                     ),
+                  ],
+                ),
+                const SizedBox(height: 16.0),
+                // Segmented Card Items (M3 Expressive style)
+                Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16.0),
+                  clipBehavior: Clip.antiAlias,
+                  child: CheckboxListTile(
+                    value: _checkedGrouped.contains(0),
+                    controlAffinity: _controlAffinity,
+                    onChanged: (val) {
+                      setState(() {
+                        if (val == true) {
+                          _checkedGrouped.add(0);
+                        } else {
+                          _checkedGrouped.remove(0);
+                        }
+                      });
+                    },
+                    title: const Text('Multi-choice Item (Checkbox)'),
+                    subtitle: const Text('Checkboxes default to the leading edge.'),
                   ),
                 ),
-                ListTile(
-                  leading: const CircleAvatar(child: Text('M3')),
-                  title: const Text('3-Line ListTile'),
-                  subtitle: const Text(
-                    'This is a longer subtitle description that spans two lines to show M3 list item layout rules.',
+                const SizedBox(height: 8.0), // Segmented gap
+                Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16.0),
+                  clipBehavior: Clip.antiAlias,
+                  child: RadioListTile<int>(
+                    value: 1,
+                    groupValue: _selectedRadioGrouped,
+                    controlAffinity: _controlAffinity,
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _selectedRadioGrouped = val;
+                        });
+                      }
+                    },
+                    title: const Text('Single-choice Item (Radio)'),
+                    subtitle: const Text('Radio buttons default to the leading edge.'),
                   ),
-                  isThreeLine: true,
-                  trailing: Checkbox(value: false, onChanged: (v) {}),
+                ),
+                const SizedBox(height: 8.0), // Segmented gap
+                Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16.0),
+                  clipBehavior: Clip.antiAlias,
+                  child: RadioListTile<int>(
+                    value: 2,
+                    groupValue: _selectedRadioGrouped,
+                    controlAffinity: _controlAffinity,
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _selectedRadioGrouped = val;
+                        });
+                      }
+                    },
+                    title: const Text('Single-choice Option 2 (Radio)'),
+                    subtitle: const Text('Radio buttons default to the leading edge.'),
+                  ),
+                ),
+                const SizedBox(height: 8.0), // Segmented gap
+                Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16.0),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                      child: const Icon(Icons.touch_app, size: 16),
+                    ),
+                    title: const Text('Draggable Item (Drag Handle)'),
+                    subtitle: const Text('Drag handles are positioned on the trailing edge.'),
+                    trailing: const Icon(Icons.drag_handle),
+                  ),
+                ),
+                const SizedBox(height: 24.0),
+
+                // Section 2: Uncontained Group (不打组列表 - Gaps/Dividers)
+                Text(
+                  'Ungrouped List (未打组列表 - 间隙分割)',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                CheckboxListTile(
+                  value: _checkedUngrouped.contains(0),
+                  controlAffinity: _controlAffinity,
+                  onChanged: (val) {
+                    setState(() {
+                      if (val == true) {
+                        _checkedUngrouped.add(0);
+                      } else {
+                        _checkedUngrouped.remove(0);
+                      }
+                    });
+                  },
+                  title: const Text('Ungrouped Multi-choice Checkbox'),
+                  subtitle: const Text('Checkbox position matches selection affinity'),
+                ),
+                const Divider(height: 1, indent: 16),
+                RadioListTile<int>(
+                  value: 1,
+                  groupValue: _selectedRadioUngrouped,
+                  controlAffinity: _controlAffinity,
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() {
+                        _selectedRadioUngrouped = val;
+                      });
+                    }
+                  },
+                  title: const Text('Ungrouped Single-choice Radio'),
+                  subtitle: const Text('Radio position matches selection affinity'),
+                ),
+                const Divider(height: 1, indent: 16),
+                ListTile(
+                  title: const Text('Ungrouped Draggable Item'),
+                  subtitle: const Text('Drag handle remains on the trailing edge (tail)'),
+                  trailing: const Icon(Icons.drag_handle),
+                ),
+                const SizedBox(height: 24.0),
+
+                // Section 3: Functional Reorderable List (可拖拽列表演示)
+                Text(
+                  'Reorderable List Demo (拖拽列表演示)',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(12.0),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ReorderableListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    buildDefaultDragHandles: false,
+                    itemCount: _reorderableItems.length,
+                    onReorder: (oldIndex, newIndex) {
+                      setState(() {
+                        if (oldIndex < newIndex) {
+                          newIndex -= 1;
+                        }
+                        final item = _reorderableItems.removeAt(oldIndex);
+                        _reorderableItems.insert(newIndex, item);
+                      });
+                    },
+                    itemBuilder: (context, index) {
+                      final item = _reorderableItems[index];
+                      return ListTile(
+                        key: ValueKey(item),
+                        leading: CircleAvatar(
+                          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                          child: Text(
+                            '${index + 1}',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onPrimaryContainer,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        title: Text(item),
+                        subtitle: const Text('Hold and drag from the trailing handle to reorder.'),
+                        trailing: ReorderableDragStartListener(
+                          index: index,
+                          child: const Icon(Icons.drag_handle),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -323,10 +522,12 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
                     borderRadius: BorderRadius.circular(8.0),
                   ),
                   child: Scrollbar(
+                    controller: _scrollbarController,
                     thumbVisibility: true,
                     thickness: 8.0,
                     radius: const Radius.circular(4.0),
                     child: ListView.builder(
+                      controller: _scrollbarController,
                       itemCount: 20,
                       itemBuilder: (context, index) {
                         return ListTile(

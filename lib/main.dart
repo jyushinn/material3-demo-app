@@ -16,7 +16,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   bool _isDark = false;
   Color _seedColor = Colors.deepPurple;
-  ColorSystemType _systemType = ColorSystemType.brand;
+  ColorSystemType _systemType = ColorSystemType.dynamicSeed;
 
   @override
   Widget build(BuildContext context) {
