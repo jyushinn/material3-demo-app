@@ -16,7 +16,6 @@ class _EditMenuComparisonCardState extends State<EditMenuComparisonCard> {
           'Select any text in this box or click "Force Show" to trigger the floating selection menu!',
   );
   String _lastActionText = 'Try selecting text, right-clicking, or tapping "Force Show Floating Toolbar" below.';
-  final GlobalKey _fieldKey = GlobalKey();
   final ContextMenuController _contextMenuController = ContextMenuController();
 
   // CAB Selection state
@@ -62,17 +61,17 @@ class _EditMenuComparisonCardState extends State<EditMenuComparisonCard> {
     );
   }
 
-  void _showFloatingMenuForcefully() {
+  void _showFloatingMenuForcefully(BuildContext context) {
     // Select all text in field to demonstrate visual selection state
     _textController.selection = TextSelection(
       baseOffset: 0,
       extentOffset: _textController.text.length,
     );
 
-    final RenderBox? box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? box = context.findRenderObject() as RenderBox?;
     final Offset targetOffset = box != null
-        ? box.localToGlobal(Offset(box.size.width / 2, 20))
-        : const Offset(250, 250);
+        ? box.localToGlobal(Offset(box.size.width / 2, 100))
+        : const Offset(300, 250);
 
     _contextMenuController.show(
       context: context,
@@ -195,48 +194,51 @@ class _EditMenuComparisonCardState extends State<EditMenuComparisonCard> {
                 const SizedBox(height: 16),
 
                 // Style Mode Selector & Force Trigger Button
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text('Menu Style:', style: theme.textTheme.labelLarge),
-                    SegmentedButton<EditMenuStyle>(
-                      segments: const [
-                        ButtonSegment<EditMenuStyle>(
-                          value: EditMenuStyle.androidM3,
-                          icon: Icon(Icons.android),
-                          label: Text('Android M3 Floating'),
+                Builder(
+                  builder: (buttonContext) {
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text('Menu Style:', style: theme.textTheme.labelLarge),
+                        SegmentedButton<EditMenuStyle>(
+                          segments: const [
+                            ButtonSegment<EditMenuStyle>(
+                              value: EditMenuStyle.androidM3,
+                              icon: Icon(Icons.android),
+                              label: Text('Android M3 Floating'),
+                            ),
+                            ButtonSegment<EditMenuStyle>(
+                              value: EditMenuStyle.iosStyle,
+                              icon: Icon(Icons.apple),
+                              label: Text('iOS Edit Pill'),
+                            ),
+                          ],
+                          selected: {_selectedStyle},
+                          onSelectionChanged: (Set<EditMenuStyle> newSelection) {
+                            setState(() {
+                              _selectedStyle = newSelection.first;
+                            });
+                          },
                         ),
-                        ButtonSegment<EditMenuStyle>(
-                          value: EditMenuStyle.iosStyle,
-                          icon: Icon(Icons.apple),
-                          label: Text('iOS Edit Pill'),
+                        FilledButton.icon(
+                          onPressed: () => _showFloatingMenuForcefully(buttonContext),
+                          icon: const Icon(Icons.bolt),
+                          label: const Text('Web 强制呼出浮动菜单 (Force Show)'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: theme.colorScheme.tertiaryContainer,
+                            foregroundColor: theme.colorScheme.onTertiaryContainer,
+                          ),
                         ),
                       ],
-                      selected: {_selectedStyle},
-                      onSelectionChanged: (Set<EditMenuStyle> newSelection) {
-                        setState(() {
-                          _selectedStyle = newSelection.first;
-                        });
-                      },
-                    ),
-                    FilledButton.icon(
-                      onPressed: _showFloatingMenuForcefully,
-                      icon: const Icon(Icons.bolt),
-                      label: const Text('Web 强制呼出浮动菜单 (Force Show)'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.tertiaryContainer,
-                        foregroundColor: theme.colorScheme.onTertiaryContainer,
-                      ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
 
-                // Text Selection Box with custom contextMenuBuilder & Key
+                // Text Selection Box with custom contextMenuBuilder
                 TextField(
-                  key: _fieldKey,
                   controller: _textController,
                   maxLines: 3,
                   decoration: InputDecoration(
