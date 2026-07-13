@@ -13,9 +13,11 @@ class _EditMenuComparisonCardState extends State<EditMenuComparisonCard> {
   EditMenuStyle _selectedStyle = EditMenuStyle.androidM3;
   final TextEditingController _textController = TextEditingController(
     text: 'Material Design 3 is Google\'s personal and adaptive design system. '
-          'Select any text in this box to trigger and test the custom selection menu!',
+          'Select any text in this box or click "Force Show" to trigger the floating selection menu!',
   );
-  String _lastActionText = 'Try selecting text above or choosing list items below.';
+  String _lastActionText = 'Try selecting text, right-clicking, or tapping "Force Show Floating Toolbar" below.';
+  final GlobalKey _fieldKey = GlobalKey();
+  final ContextMenuController _contextMenuController = ContextMenuController();
 
   // CAB Selection state
   final Set<int> _selectedListIndices = {};
@@ -57,6 +59,88 @@ class _EditMenuComparisonCardState extends State<EditMenuComparisonCard> {
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
+    );
+  }
+
+  void _showFloatingMenuForcefully() {
+    // Select all text in field to demonstrate visual selection state
+    _textController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _textController.text.length,
+    );
+
+    final RenderBox? box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+    final Offset targetOffset = box != null
+        ? box.localToGlobal(Offset(box.size.width / 2, 20))
+        : const Offset(250, 250);
+
+    _contextMenuController.show(
+      context: context,
+      contextMenuBuilder: (BuildContext ctx) {
+        final List<ContextMenuButtonItem> buttonItems = [
+          ContextMenuButtonItem(
+            label: '✨ AI Summary',
+            onPressed: () {
+              _contextMenuController.remove();
+              _logAction('AI Summary', _textController.text);
+            },
+          ),
+          ContextMenuButtonItem(
+            label: 'Cut',
+            onPressed: () {
+              _contextMenuController.remove();
+              _logAction('Cut', 'Text cut to clipboard');
+            },
+          ),
+          ContextMenuButtonItem(
+            label: 'Copy',
+            onPressed: () {
+              _contextMenuController.remove();
+              _logAction('Copy', 'Text copied to clipboard');
+            },
+          ),
+          ContextMenuButtonItem(
+            label: 'Paste',
+            onPressed: () {
+              _contextMenuController.remove();
+              _logAction('Paste', 'Text pasted from clipboard');
+            },
+          ),
+          ContextMenuButtonItem(
+            label: '🌐 Translate',
+            onPressed: () {
+              _contextMenuController.remove();
+              _logAction('Translate', _textController.text);
+            },
+          ),
+        ];
+
+        if (_selectedStyle == EditMenuStyle.iosStyle) {
+          return AdaptiveTextSelectionToolbar(
+            anchors: TextSelectionToolbarAnchors(primaryAnchor: targetOffset),
+            children: buttonItems.map((buttonItem) {
+              return TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: buttonItem.onPressed,
+                child: Text(
+                  buttonItem.label ?? '',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                ),
+              );
+            }).toList(),
+          );
+        } else {
+          return AdaptiveTextSelectionToolbar.buttonItems(
+            anchors: TextSelectionToolbarAnchors(primaryAnchor: targetOffset),
+            buttonItems: buttonItems,
+          );
+        }
+      },
     );
   }
 
@@ -103,53 +187,61 @@ class _EditMenuComparisonCardState extends State<EditMenuComparisonCard> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Select text inside the input field below to pop up the floating edit menu. '
-                  'Toggle between Android M3 style and iOS style to compare native UX paradigms.',
+                  'Web说明：桌面端 Web 浏览器默认习惯使用右键或快捷键（Cmd+C/V）。在 Web 端，你可以直接在下方输入框中选中文本、鼠标右键，或点击右侧“强制呼出”按钮，即可在 Web 上直接测试浮动气泡菜单！',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 16),
 
-                // Style Mode Selector
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      Text('Menu Style:', style: theme.textTheme.labelLarge),
-                      const SizedBox(width: 12),
-                      SegmentedButton<EditMenuStyle>(
-                        segments: const [
-                          ButtonSegment<EditMenuStyle>(
-                            value: EditMenuStyle.androidM3,
-                            icon: Icon(Icons.android),
-                            label: Text('Android M3 Floating'),
-                          ),
-                          ButtonSegment<EditMenuStyle>(
-                            value: EditMenuStyle.iosStyle,
-                            icon: Icon(Icons.apple),
-                            label: Text('iOS Edit Pill'),
-                          ),
-                        ],
-                        selected: {_selectedStyle},
-                        onSelectionChanged: (Set<EditMenuStyle> newSelection) {
-                          setState(() {
-                            _selectedStyle = newSelection.first;
-                          });
-                        },
+                // Style Mode Selector & Force Trigger Button
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('Menu Style:', style: theme.textTheme.labelLarge),
+                    SegmentedButton<EditMenuStyle>(
+                      segments: const [
+                        ButtonSegment<EditMenuStyle>(
+                          value: EditMenuStyle.androidM3,
+                          icon: Icon(Icons.android),
+                          label: Text('Android M3 Floating'),
+                        ),
+                        ButtonSegment<EditMenuStyle>(
+                          value: EditMenuStyle.iosStyle,
+                          icon: Icon(Icons.apple),
+                          label: Text('iOS Edit Pill'),
+                        ),
+                      ],
+                      selected: {_selectedStyle},
+                      onSelectionChanged: (Set<EditMenuStyle> newSelection) {
+                        setState(() {
+                          _selectedStyle = newSelection.first;
+                        });
+                      },
+                    ),
+                    FilledButton.icon(
+                      onPressed: _showFloatingMenuForcefully,
+                      icon: const Icon(Icons.bolt),
+                      label: const Text('Web 强制呼出浮动菜单 (Force Show)'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.tertiaryContainer,
+                        foregroundColor: theme.colorScheme.onTertiaryContainer,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
 
-                // Text Selection Box with custom contextMenuBuilder
+                // Text Selection Box with custom contextMenuBuilder & Key
                 TextField(
+                  key: _fieldKey,
                   controller: _textController,
                   maxLines: 3,
                   decoration: InputDecoration(
                     labelText: 'Text Selection Sandbox',
-                    hintText: 'Select text to test floating toolbar...',
+                    hintText: 'Select text or right-click to test floating toolbar...',
                     border: const OutlineInputBorder(),
                     filled: true,
                     fillColor: theme.colorScheme.surfaceContainerLow,
