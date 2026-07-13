@@ -26,7 +26,6 @@ class _CustomizableMenuPreviewState extends State<CustomizableMenuPreview> {
       case SurfaceColorPreset.surfaceContainerHighest:
         return theme.colorScheme.surfaceContainerHighest;
       case SurfaceColorPreset.surface:
-      default:
         return theme.colorScheme.surface;
     }
   }
