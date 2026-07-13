@@ -4,6 +4,7 @@ import 'selection_screen.dart';
 import 'inputs_screen.dart';
 import 'displays_screen.dart';
 import 'navigation_screen.dart';
+import 'menu_test_screen.dart';
 import 'dialogs_screen.dart';
 import 'design_system_screen.dart';
 import 'spec_status_screen.dart';
@@ -57,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const InputsScreen(),
       const DisplaysScreen(),
       const NavigationScreen(),
+      const MenuTestScreen(),
       DialogsScreen(
         seedColor: widget.seedColor,
         onSeedColorChanged: widget.onSeedColorChanged,
@@ -103,6 +105,11 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icon(Icons.explore_outlined),
         selectedIcon: Icon(Icons.explore),
         label: Text('Navigation & Menus'),
+      ),
+      NavigationDrawerDestination(
+        icon: Icon(Icons.menu_open_outlined),
+        selectedIcon: Icon(Icons.menu_open),
+        label: Text('Android Menu Test Suite'),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.picture_in_picture_outlined),
