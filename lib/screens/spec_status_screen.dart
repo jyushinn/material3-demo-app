@@ -194,10 +194,10 @@ class SpecStatusScreen extends StatelessWidget {
       name: 'Search\n搜索控件',
       category: 'Navigation / 导航类',
       flutterSupport: 'Yes (SearchBar, SearchAnchor)\n是 (搜索输入框及历史浮层)',
-      m3eSupport: 'N/A / 暂无',
+      m3eSupport: 'Custom (Contained Search)\n支持 (嵌入式 0-Elevation 容器搜索)',
       demoTab: 'Inputs & Chips\n输入框页',
-      details: 'Visual search input bar and suggestion overlays.\n支持直接输入或点击唤起大面积联想建议浮窗。',
-      apiLink: 'https://api.flutter.dev/flutter/material/SearchBar-class.html',
+      details: 'Baseline floating search (pill shape) & M3 Expressive Contained search (surface container, 0 elevation, 16dp corners, integrated actions).\n支持标准悬浮 Pillar 搜索条与 M3 Expressive 嵌入式 (Contained) 0-Elevation 容器搜索层。',
+      apiLink: 'https://m3.material.io/components/search/specs',
       targetTabIndex: 2,
     ),
     SpecItem(

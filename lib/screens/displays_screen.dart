@@ -155,9 +155,9 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
 
           // Badges & Tooltips
           _buildComponentCard(
-            title: 'Badges & Tooltips',
+            title: 'Badges & Tooltips (Plain & Rich)',
             child: Wrap(
-              spacing: 32.0,
+              spacing: 24.0,
               runSpacing: 16.0,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -177,7 +177,7 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Large Badge: '),
+                    const Text('Count Badge (15): '),
                     const SizedBox(width: 8.0),
                     Badge(
                       label: const Text('15'),
@@ -191,12 +191,53 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Tooltip (Long press icon): '),
+                    const Text('Overflow Badge (99+): '),
+                    const SizedBox(width: 8.0),
+                    Badge(
+                      label: const Text('99+'),
+                      child: IconButton(
+                        icon: const Icon(Icons.chat_bubble),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Plain Tooltip: '),
                     const SizedBox(width: 8.0),
                     Tooltip(
-                      message: 'Settings and preferences',
+                      message: 'System Settings & Preferences',
                       child: IconButton(
                         icon: const Icon(Icons.settings),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Rich Tooltip: '),
+                    const SizedBox(width: 8.0),
+                    Tooltip(
+                      richMessage: WidgetSpan(
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Rich Tooltip Title', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                              SizedBox(height: 4),
+                              Text('Detailed explanatory text inside M3 rich tooltip span.', style: TextStyle(fontSize: 12, color: Colors.white70)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.info),
                         onPressed: () {},
                       ),
                     ),
@@ -209,19 +250,19 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
 
           // Progress Indicators
           _buildComponentCard(
-            title: 'Progress Indicators',
+            title: 'Progress Indicators (Determinate, Indeterminate, Custom Track)',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Circular Progress (Indeterminate & Determinate):'),
                 const SizedBox(height: 16.0),
-                const Row(
+                Row(
                   children: [
-                    CircularProgressIndicator(),
-                    SizedBox(width: 24.0),
-                    CircularProgressIndicator(value: 0.7),
-                    SizedBox(width: 8.0),
-                    Text('70%'),
+                    const CircularProgressIndicator(),
+                    const SizedBox(width: 24.0),
+                    const CircularProgressIndicator(value: 0.7, strokeWidth: 6.0),
+                    const SizedBox(width: 12.0),
+                    Text('70%', style: Theme.of(context).textTheme.labelLarge),
                   ],
                 ),
                 const SizedBox(height: 24.0),
@@ -229,7 +270,11 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
                 const SizedBox(height: 16.0),
                 const LinearProgressIndicator(),
                 const SizedBox(height: 16.0),
-                const LinearProgressIndicator(value: 0.4),
+                LinearProgressIndicator(
+                  value: 0.4,
+                  minHeight: 8.0,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
               ],
             ),
           ),
@@ -608,7 +653,7 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.3),
+                              : Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(4.0),
                         ),
                       ),

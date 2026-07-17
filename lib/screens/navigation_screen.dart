@@ -255,6 +255,28 @@ class _NavigationScreenState extends State<NavigationScreen> with TickerProvider
                     ],
                   ),
                 ),
+                const SizedBox(height: 24.0),
+                const Text('BottomAppBar (With Action Icons & Docked FAB):'),
+                const SizedBox(height: 8.0),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16.0),
+                  child: BottomAppBar(
+                    shape: const CircularNotchedRectangle(),
+                    child: Row(
+                      children: [
+                        IconButton(icon: const Icon(Icons.menu), onPressed: () {}),
+                        IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+                        IconButton(icon: const Icon(Icons.favorite), onPressed: () {}),
+                        const Spacer(),
+                        FloatingActionButton.small(
+                          elevation: 0,
+                          onPressed: () {},
+                          child: const Icon(Icons.add),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -439,32 +461,34 @@ class _NavigationScreenState extends State<NavigationScreen> with TickerProvider
                       // Alphabet Index strip
                       Container(
                         width: 28,
-                        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _alphabets.map((letter) {
-                            final isSelected = _selectedLetter == letter;
-                            return GestureDetector(
-                              onTap: () => _scrollToLetter(letter),
-                              child: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  letter,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface,
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: _alphabets.map((letter) {
+                              final isSelected = _selectedLetter == letter;
+                              return GestureDetector(
+                                onTap: () => _scrollToLetter(letter),
+                                child: Container(
+                                  width: 20,
+                                  height: 20,
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    letter,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
+                              );
+                            }).toList(),
+                          ),
                         ),
                       ),
                     ],

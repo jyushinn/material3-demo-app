@@ -6,9 +6,6 @@ enum ColorSystemType {
 }
 
 class AppTheme {
-  // ===========================================================================
-  // 1. 严格的品牌自定义色彩系统 (静态 Token，完全手动填入，不走算法)
-  // ===========================================================================
   static const ColorScheme _brandLightTheme = ColorScheme(
     brightness: Brightness.light,
     primary: Color(0xFF0F62FE), // 品牌蓝 (Cobalt Blue)

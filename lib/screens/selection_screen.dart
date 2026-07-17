@@ -22,6 +22,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
   bool _switchVal1 = false;
   bool _switchVal2 = true;
   bool _switchVal3 = false;
+  bool _switchVal4 = true;
 
   // Slider States
   double _sliderVal1 = 30.0;
@@ -35,13 +36,16 @@ class _SelectionScreenState extends State<SelectionScreen> {
       } else if (!_childCheckboxVal1 && !_childCheckboxVal2) {
         _parentCheckboxVal = false;
       } else {
-        _parentCheckboxVal = null; // Tristate (null represents intermediate state)
+        _parentCheckboxVal = null; // Tristate intermediate state
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -49,63 +53,84 @@ class _SelectionScreenState extends State<SelectionScreen> {
         children: [
           Text(
             'Selection Controls',
-            style: Theme.of(context).textTheme.headlineMedium,
+            style: theme.textTheme.headlineMedium,
           ),
           const SizedBox(height: 8.0),
           Text(
             'Selection controls allow users to select options, toggle settings, or adjust values. They include checkboxes, radio buttons, switches, and sliders.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
           ),
           const SizedBox(height: 24.0),
 
-          // Checkbox Card
+          // 1. Checkboxes & CheckboxListTile Card
           _buildComponentCard(
-            title: 'Checkboxes',
+            title: 'Checkboxes & CheckboxListTile',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 16.0,
+                  runSpacing: 8.0,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Checkbox(
-                      value: _checkboxVal1,
-                      onChanged: (val) {
-                        setState(() => _checkboxVal1 = val ?? false);
-                      },
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: _checkboxVal1,
+                          onChanged: (val) {
+                            setState(() => _checkboxVal1 = val ?? false);
+                          },
+                        ),
+                        const Text('Unselected'),
+                      ],
                     ),
-                    const Text('Unselected Checkbox'),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Checkbox(
-                      value: _checkboxVal2,
-                      onChanged: (val) {
-                        setState(() => _checkboxVal2 = val ?? false);
-                      },
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: _checkboxVal2,
+                          onChanged: (val) {
+                            setState(() => _checkboxVal2 = val ?? false);
+                          },
+                        ),
+                        const Text('Selected'),
+                      ],
                     ),
-                    const Text('Selected Checkbox'),
-                  ],
-                ),
-                Row(
-                  children: [
-                    const Checkbox(
-                      value: false,
-                      onChanged: null,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Checkbox(
+                          value: false,
+                          onChanged: null,
+                        ),
+                        Text(
+                          'Disabled Unselected',
+                          style: TextStyle(color: theme.disabledColor),
+                        ),
+                      ],
                     ),
-                    Text(
-                      'Disabled Checkbox',
-                      style: TextStyle(
-                        color: Theme.of(context).disabledColor,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Checkbox(
+                          value: true,
+                          onChanged: null,
+                        ),
+                        Text(
+                          'Disabled Selected',
+                          style: TextStyle(color: theme.disabledColor),
+                        ),
+                      ],
                     ),
                   ],
                 ),
                 const Divider(height: 24.0),
-                const Text(
-                  'Parent-Child (Tristate) Checkboxes:',
-                  style: TextStyle(fontWeight: FontWeight.w500),
+                Text(
+                  'Parent-Child Tristate Checkboxes:',
+                  style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8.0),
                 Row(
@@ -159,157 +184,213 @@ class _SelectionScreenState extends State<SelectionScreen> {
                     ],
                   ),
                 ),
+                const Divider(height: 24.0),
+                Text(
+                  'CheckboxListTile (Native Full Row Selection):',
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8.0),
+                CheckboxListTile(
+                  title: const Text('Enable Push Notifications'),
+                  subtitle: const Text('Receive real-time alerts on your device'),
+                  value: _checkboxVal1,
+                  onChanged: (val) => setState(() => _checkboxVal1 = val ?? false),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16.0),
 
-          // Radio Buttons Card
+          // 2. Radio Buttons & RadioListTile Card
           _buildComponentCard(
-            title: 'Radio Buttons',
+            title: 'Radio Buttons & RadioListTile',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 16.0,
+                  runSpacing: 8.0,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Radio<int>(
-                      value: 1,
-                      groupValue: _radioValue,
-                      onChanged: (val) {
-                        setState(() => _radioValue = val ?? 1);
-                      },
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Radio<int>(
+                          value: 1,
+                          groupValue: _radioValue,
+                          onChanged: (val) {
+                            setState(() => _radioValue = val ?? 1);
+                          },
+                        ),
+                        const Text('Option 1'),
+                      ],
                     ),
-                    const Text('Option 1'),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Radio<int>(
+                          value: 2,
+                          groupValue: _radioValue,
+                          onChanged: (val) {
+                            setState(() => _radioValue = val ?? 1);
+                          },
+                        ),
+                        const Text('Option 2'),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Radio<int>(
+                          value: 3,
+                          groupValue: 1,
+                          onChanged: null,
+                        ),
+                        Text(
+                          'Disabled Radio',
+                          style: TextStyle(color: theme.disabledColor),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                Row(
-                  children: [
-                    Radio<int>(
-                      value: 2,
-                      groupValue: _radioValue,
-                      onChanged: (val) {
-                        setState(() => _radioValue = val ?? 1);
-                      },
-                    ),
-                    const Text('Option 2'),
-                  ],
+                const Divider(height: 24.0),
+                Text(
+                  'RadioListTile (Native Option Selection):',
+                  style: theme.textTheme.titleSmall,
                 ),
-                Row(
-                  children: [
-                    Radio<int>(
-                      value: 3,
-                      groupValue: _radioValue,
-                      onChanged: (val) {
-                        setState(() => _radioValue = val ?? 1);
-                      },
-                    ),
-                    const Text('Option 3'),
-                  ],
+                const SizedBox(height: 8.0),
+                RadioListTile<int>(
+                  title: const Text('Standard Delivery'),
+                  subtitle: const Text('Arrives in 3-5 business days (Free)'),
+                  value: 1,
+                  groupValue: _radioValue,
+                  onChanged: (val) => setState(() => _radioValue = val ?? 1),
                 ),
-                Row(
-                  children: [
-                    const Radio<int>(
-                      value: 4,
-                      groupValue: 1,
-                      onChanged: null,
-                    ),
-                    Text(
-                      'Disabled Option',
-                      style: TextStyle(
-                        color: Theme.of(context).disabledColor,
-                      ),
-                    ),
-                  ],
+                RadioListTile<int>(
+                  title: const Text('Express Delivery'),
+                  subtitle: const Text('Arrives tomorrow morning (+\$15.00)'),
+                  value: 2,
+                  groupValue: _radioValue,
+                  onChanged: (val) => setState(() => _radioValue = val ?? 1),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16.0),
 
-          // Switches Card
+          // 3. Switches & SwitchListTile Card
           _buildComponentCard(
-            title: 'Switches',
-            child: Wrap(
-              spacing: 24.0,
-              runSpacing: 16.0,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            title: 'Switches & SwitchListTile',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                Wrap(
+                  spacing: 24.0,
+                  runSpacing: 16.0,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Switch(
-                      value: _switchVal1,
-                      onChanged: (val) {
-                        setState(() => _switchVal1 = val);
-                      },
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: _switchVal1,
+                          onChanged: (val) {
+                            setState(() => _switchVal1 = val);
+                          },
+                        ),
+                        const SizedBox(width: 8.0),
+                        const Text('Basic Switch'),
+                      ],
                     ),
-                    const SizedBox(width: 8.0),
-                    const Text('Basic Switch'),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: _switchVal2,
+                          thumbIcon: WidgetStateProperty.resolveWith<Icon?>(
+                            (states) {
+                              if (states.contains(WidgetState.selected)) {
+                                return const Icon(Icons.check);
+                              }
+                              return const Icon(Icons.close);
+                            },
+                          ),
+                          onChanged: (val) {
+                            setState(() => _switchVal2 = val);
+                          },
+                        ),
+                        const SizedBox(width: 8.0),
+                        const Text('Thumb Check/Close Icons'),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: _switchVal3,
+                          thumbIcon: WidgetStateProperty.resolveWith<Icon?>(
+                            (states) => const Icon(Icons.nights_stay),
+                          ),
+                          onChanged: (val) {
+                            setState(() => _switchVal3 = val);
+                          },
+                        ),
+                        const SizedBox(width: 8.0),
+                        const Text('Custom Night Icon'),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Switch(
+                          value: false,
+                          onChanged: null,
+                        ),
+                        const SizedBox(width: 8.0),
+                        Text(
+                          'Disabled Off',
+                          style: TextStyle(color: theme.disabledColor),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Switch(
+                          value: true,
+                          onChanged: null,
+                        ),
+                        const SizedBox(width: 8.0),
+                        Text(
+                          'Disabled On',
+                          style: TextStyle(color: theme.disabledColor),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Switch(
-                      value: _switchVal2,
-                      thumbIcon: WidgetStateProperty.resolveWith<Icon?>(
-                        (states) {
-                          if (states.contains(WidgetState.selected)) {
-                            return const Icon(Icons.check);
-                          }
-                          return const Icon(Icons.close);
-                        },
-                      ),
-                      onChanged: (val) {
-                        setState(() => _switchVal2 = val);
-                      },
-                    ),
-                    const SizedBox(width: 8.0),
-                    const Text('Switch with Thumb Icons'),
-                  ],
+                const Divider(height: 24.0),
+                Text(
+                  'SwitchListTile (Setting Item Tile):',
+                  style: theme.textTheme.titleSmall,
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Switch(
-                      value: _switchVal3,
-                      thumbIcon: WidgetStateProperty.resolveWith<Icon?>(
-                        (states) {
-                          return const Icon(Icons.nights_stay);
-                        },
-                      ),
-                      onChanged: (val) {
-                        setState(() => _switchVal3 = val);
-                      },
-                    ),
-                    const SizedBox(width: 8.0),
-                    const Text('Custom Icon'),
-                  ],
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Switch(
-                      value: false,
-                      onChanged: null,
-                    ),
-                    const SizedBox(width: 8.0),
-                    Text(
-                      'Disabled Switch',
-                      style: TextStyle(
-                        color: Theme.of(context).disabledColor,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 8.0),
+                SwitchListTile(
+                  secondary: const Icon(Icons.dark_mode_outlined),
+                  title: const Text('Automatic Dark Mode'),
+                  subtitle: const Text('Adjust color palette dynamically based on system time'),
+                  value: _switchVal4,
+                  onChanged: (val) => setState(() => _switchVal4 = val),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16.0),
 
-          // Sliders Card
+          // 4. Sliders Card
           _buildComponentCard(
-            title: 'Sliders',
+            title: 'Sliders (Continuous, Discrete, RangeSlider)',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -323,7 +404,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
                   },
                 ),
                 const SizedBox(height: 16.0),
-                Text('Discrete Slider (with tick marks): ${_sliderVal2.round()}'),
+                Text('Discrete Slider (5 Divisions): ${_sliderVal2.round()}'),
                 Slider(
                   value: _sliderVal2,
                   min: 0.0,
@@ -351,12 +432,23 @@ class _SelectionScreenState extends State<SelectionScreen> {
                     setState(() => _rangeSliderVal = values);
                   },
                 ),
+                const SizedBox(height: 16.0),
+                Text(
+                  'Disabled Slider:',
+                  style: TextStyle(color: theme.disabledColor),
+                ),
+                const Slider(
+                  value: 40.0,
+                  min: 0.0,
+                  max: 100.0,
+                  onChanged: null,
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16.0),
 
-          // Date & Time Pickers Card
+          // 5. Date & Time Pickers Card
           _buildComponentCard(
             title: 'Date & Time Pickers',
             child: Wrap(
@@ -371,12 +463,10 @@ class _SelectionScreenState extends State<SelectionScreen> {
                       firstDate: DateTime(2020),
                       lastDate: DateTime(2030),
                     );
-                    if (picked != null) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Selected Date: ${picked.toLocal().toString().split(' ')[0]}')),
-                        );
-                      }
+                    if (picked != null && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Selected Date: ${picked.toLocal().toString().split(' ')[0]}')),
+                      );
                     }
                   },
                   icon: const Icon(Icons.calendar_month),
@@ -388,12 +478,10 @@ class _SelectionScreenState extends State<SelectionScreen> {
                       context: context,
                       initialTime: TimeOfDay.now(),
                     );
-                    if (picked != null) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Selected Time: ${picked.format(context)}')),
-                        );
-                      }
+                    if (picked != null && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Selected Time: ${picked.format(context)}')),
+                      );
                     }
                   },
                   icon: const Icon(Icons.access_time),

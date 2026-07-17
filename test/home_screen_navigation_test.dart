@@ -12,6 +12,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('Figma MCP'), findsOneWidget);
+    expect(find.text('Design to Code'), findsOneWidget);
+    expect(find.text('Search & M3 Search'), findsOneWidget);
   });
 }

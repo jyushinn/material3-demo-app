@@ -10,6 +10,7 @@ import 'design_system_screen.dart';
 import 'spec_status_screen.dart';
 import 'px_vs_dp_screen.dart';
 import 'figma_mcp_screen.dart';
+import 'search_screen.dart';
 import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -48,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void didUpdateWidget(HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.seedColor != widget.seedColor ||
+        oldWidget.systemType != widget.systemType ||
         oldWidget.onSeedColorChanged != widget.onSeedColorChanged) {
       _initScreens();
     }
@@ -65,7 +67,10 @@ class _HomeScreenState extends State<HomeScreen> {
         seedColor: widget.seedColor,
         onSeedColorChanged: widget.onSeedColorChanged,
       ),
-      const DesignSystemScreen(),
+      DesignSystemScreen(
+        systemType: widget.systemType,
+        seedColor: widget.seedColor,
+      ),
       SpecStatusScreen(
         onJumpToTab: (index) {
           setState(() {
@@ -75,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       const PxVsDpScreen(),
       const FigmaMcpScreen(),
+      const SearchScreen(),
     ];
   }
 
@@ -138,7 +144,12 @@ class _HomeScreenState extends State<HomeScreen> {
       NavigationDrawerDestination(
         icon: Icon(Icons.hub_outlined),
         selectedIcon: Icon(Icons.hub),
-        label: SizedBox(width: 180, child: Text('Figma MCP', overflow: TextOverflow.ellipsis)),
+        label: SizedBox(width: 180, child: Text('Design to Code', overflow: TextOverflow.ellipsis)),
+      ),
+      NavigationDrawerDestination(
+        icon: Icon(Icons.search_outlined),
+        selectedIcon: Icon(Icons.search),
+        label: SizedBox(width: 180, child: Text('Search & M3 Search', overflow: TextOverflow.ellipsis)),
       ),
     ];
 
