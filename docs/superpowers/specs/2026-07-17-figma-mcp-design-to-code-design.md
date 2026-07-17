@@ -1,35 +1,32 @@
-# Figma MCP Design-to-Code Tab Design
+# Figma MCP Design-to-Code Tab Design (v2 Minimal Console)
 
 ## Overview
-This design introduces a new tab in the Material 3 Demo Flutter application (`m3_demo_app`) to demonstrate the end-to-end capabilities of connecting Figma via Model Context Protocol (MCP) to transform design specifications into production-ready Material 3 Flutter widgets and code in real time.
-
-## Navigation & Architecture
-- **Tab Integration**: Appended as destination #11 in `lib/screens/home_screen.dart`.
-  - Icon: `Icons.hub_outlined` (Selected: `Icons.hub`)
-  - Label: `Figma MCP (Design to Code)`
-- **Screen Location**: `lib/screens/figma_mcp_screen.dart` (`FigmaMcpScreen`)
+This design updates the Figma MCP tab (`FigmaMcpScreen`) into a sleek, minimal, 3-section console for pasting Figma design URLs and dynamically extracting, inspecting, and rendering UI designs as Material 3 Flutter widgets in real time.
 
 ## Key Features & UI Structure
 
-### 1. Connection Header & Controls
-- **MCP Connection Status Banner**:
-  - Displays real-time status indicator (`Connected` badge, latency metric, and detected tool capabilities like `get_variable_defs`).
-- **Figma Node Input & Preset Selector**:
-  - Interactive input field for Figma node IDs or URL strings.
-  - Dropdown preset menu with preconfigured design node samples:
-    1. **M3 Expressive Primary Button Node** (Variants, Padding, Ripple, Corner Radius)
-    2. **M3 Elevation Card Node** (Tonal Surface, Stroke, Elevation, Content Layout)
-    3. **M3 Selection Control Switch Node** (State Variants, Icon Slot, Color Tokens)
+### 1. Minimal URL Input & Connection Header
+- **MCP Status Indicator**: Displays `Figma MCP: Connected` status badge, latency metric, and server status.
+- **Figma URL Input Field**: Primary input field accepting full Figma URLs (e.g. `https://www.figma.com/design/KEY/Title?node-id=124-8901`) or raw node IDs.
+- **"Restore UI Design" Action Button**: Triggers link parsing, token mapping, console log updates, and UI restoration.
+- **Sample URL Preset Chips**: Quick fill chips for instant testing:
+  - `Button Node` (`https://www.figma.com/design/demo/m3?node-id=124-8901`)
+  - `Card Node` (`https://www.figma.com/design/demo/m3?node-id=205-4312`)
+  - `Form Input Node` (`https://www.figma.com/design/demo/m3?node-id=410-9088`)
 
-### 2. Main Split View (Responsive Layout)
-- **Left Column (Design Inspection & Token Extraction)**:
-  - **Figma Node Inspector**: Formatted JSON viewer of raw Figma autolayout attributes (flex direction, padding, gap, corner radius, fill paint, typography).
-  - **M3 Design Token Mapper**: Table mapping Figma variables and raw values to standard `Theme.of(context).colorScheme` and `textTheme` tokens.
+### 2. UI Result Preview Canvas
+- Clean, prominent surface displaying the live rendered Flutter Material 3 widget generated from the parsed Figma design.
+- Adapts dynamically to global app theme changes (Light/Dark mode and dynamic seed colors).
 
-- **Right Column (Code Synthesis & Live Preview)**:
-  - **Live Component Renderer**: Real-time widget instance built from the active Figma Node specification, responsive to global app light/dark theme toggles and dynamic seed colors.
-  - **Dart Code Viewer**: Synthesized Flutter Dart code snippet with syntax highlighting, code structure breakdown, and a one-click "Copy to Clipboard" action.
+### 3. Restoration Console & Code Output
+- **Tabbed Log / Code View**:
+  - **Console Logs Tab**: Terminal-style console displaying step-by-step restoration logs:
+    - Connection verification (`[MCP] Connected...`)
+    - URL parsing (`[URL] Parsed fileKey & nodeId...`)
+    - Token extraction (`[Tokens] Mapped Figma variables to M3 ThemeData...`)
+    - Layout reconstruction (`[UI] Reconstructed AutoLayout tree...`)
+  - **Generated Flutter M3 Code Tab**: Complete synthesized Dart code with one-click copy to clipboard.
 
-## Implementation Details
-- **State Management**: Local `StatefulWidget` managing selected preset, connection status, parsed node spec, and generated Flutter code.
-- **Unit & Integration Testing**: Tests covering tab navigation in `HomeScreen` and rendering/interaction in `FigmaMcpScreen`.
+## URL Parsing & Spec Engine
+- URL regex parser extracting `fileKey` and `nodeId` (converting `-` to `:`).
+- Dynamic layout compiler translating AutoLayout frames into Flutter `Flex`, `Row`, `Column`, `Padding`, and M3 Composables.

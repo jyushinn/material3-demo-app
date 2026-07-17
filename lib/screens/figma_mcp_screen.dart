@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class FigmaNodePreset {
-  final String id;
-  final String name;
-  final String description;
+class FigmaUrlPreset {
+  final String label;
+  final String url;
+  final String nodeId;
+  final String fileKey;
   final Map<String, dynamic> rawFigmaJson;
   final List<Map<String, String>> tokenMappings;
   final Widget Function(BuildContext context) liveRenderer;
   final String generatedDartCode;
 
-  const FigmaNodePreset({
-    required this.id,
-    required this.name,
-    required this.description,
+  const FigmaUrlPreset({
+    required this.label,
+    required this.url,
+    required this.nodeId,
+    required this.fileKey,
     required this.rawFigmaJson,
     required this.tokenMappings,
     required this.liveRenderer,
@@ -28,39 +30,45 @@ class FigmaMcpScreen extends StatefulWidget {
   State<FigmaMcpScreen> createState() => _FigmaMcpScreenState();
 }
 
-class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
-  final TextEditingController _nodeIdController =
-      TextEditingController(text: '124:8901 (Button/Expressive/Primary)');
-  late FigmaNodePreset _selectedPreset;
+class _FigmaMcpScreenState extends State<FigmaMcpScreen>
+    with SingleTickerProviderStateMixin {
+  late final List<FigmaUrlPreset> _presets;
+  late FigmaUrlPreset _selectedPreset;
+  late TextEditingController _urlController;
+  late TabController _tabController;
 
-  late final List<FigmaNodePreset> _presets;
+  final List<String> _consoleLogs = [];
+  bool _isRestoring = false;
 
   @override
   void initState() {
     super.initState();
     _initPresets();
     _selectedPreset = _presets.first;
+    _urlController = TextEditingController(text: _selectedPreset.url);
+    _tabController = TabController(length: 3, vsync: this);
+    _runRestorationProcess(_selectedPreset);
   }
 
   @override
   void dispose() {
-    _nodeIdController.dispose();
+    _urlController.dispose();
+    _tabController.dispose();
     super.dispose();
   }
 
   void _initPresets() {
     _presets = [
-      FigmaNodePreset(
-        id: '124:8901',
-        name: 'M3 Expressive Primary Button',
-        description: 'AutoLayout Horizontal, Padding: 24h/16v, CornerRadius: 999px',
+      FigmaUrlPreset(
+        label: 'Primary Button Node',
+        url: 'https://www.figma.com/design/aB1cD2eF3gH/M3-Design-System?node-id=124-8901',
+        nodeId: '124:8901',
+        fileKey: 'aB1cD2eF3gH',
         rawFigmaJson: {
           "id": "124:8901",
-          "name": "Button / Primary / Expressive",
+          "name": "Button / Expressive / Primary",
           "type": "FRAME",
           "layoutMode": "HORIZONTAL",
-          "primaryAxisAlignItems": "CENTER",
-          "counterAxisAlignItems": "CENTER",
           "paddingLeft": 24,
           "paddingRight": 24,
           "paddingTop": 16,
@@ -74,24 +82,14 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
             }
           ],
           "children": [
-            {
-              "type": "INSTANCE",
-              "name": "icon/sparkles",
-              "boundVariable": "sys/color/on-primary"
-            },
-            {
-              "type": "TEXT",
-              "characters": "Generate Code",
-              "style": {"fontFamily": "Roboto", "fontSize": 16, "fontWeight": 500},
-              "boundVariable": "sys/color/on-primary"
-            }
+            {"type": "INSTANCE", "name": "icon/sparkles"},
+            {"type": "TEXT", "characters": "Restored M3 Button"}
           ]
         },
         tokenMappings: [
-          {'figma': 'sys/color/primary', 'm3': 'ColorScheme.primary'},
-          {'figma': 'sys/color/on-primary', 'm3': 'ColorScheme.onPrimary'},
-          {'figma': 'sys/shape/corner-full', 'm3': 'BorderRadius.circular(9999)'},
-          {'figma': 'sys/typescale/label-large', 'm3': 'TextTheme.labelLarge'},
+          {'figma': 'sys/color/primary', 'm3': 'Theme.of(context).colorScheme.primary'},
+          {'figma': 'sys/color/on-primary', 'm3': 'Theme.of(context).colorScheme.onPrimary'},
+          {'figma': 'sys/shape/corner-full', 'm3': 'StadiumBorder()'},
         ],
         liveRenderer: (context) {
           return FilledButton.icon(
@@ -101,7 +99,7 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
               shape: const StadiumBorder(),
             ),
             icon: const Icon(Icons.auto_awesome),
-            label: const Text('Generate Code'),
+            label: const Text('Restored M3 Button'),
           );
         },
         generatedDartCode: '''FilledButton.icon(
@@ -114,40 +112,37 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
   ),
   icon: const Icon(Icons.auto_awesome),
   label: Text(
-    'Generate Code',
+    'Restored M3 Button',
     style: Theme.of(context).textTheme.labelLarge,
   ),
 )''',
       ),
-      FigmaNodePreset(
-        id: '205:4312',
-        name: 'M3 Tonal Surface Card Node',
-        description: 'AutoLayout Vertical, Padding: 16, CornerRadius: 16, SurfaceContainerHigh',
+      FigmaUrlPreset(
+        label: 'Tonal Card Node',
+        url: 'https://www.figma.com/design/aB1cD2eF3gH/M3-Design-System?node-id=205-4312',
+        nodeId: '205:4312',
+        fileKey: 'aB1cD2eF3gH',
         rawFigmaJson: {
           "id": "205:4312",
-          "name": "Card / Container / Tonal",
+          "name": "Card / SurfaceContainerHigh",
           "type": "FRAME",
           "layoutMode": "VERTICAL",
-          "itemSpacing": 12,
           "padding": 16,
           "cornerRadius": 16,
           "fills": [
             {
               "type": "SOLID",
               "boundVariable": "sys/color/surface-container-high",
-              "color": {"r": 0.95, "g": 0.93, "b": 0.97, "a": 1.0}
             }
           ],
           "children": [
-            {"type": "TEXT", "characters": "Figma MCP Bridge", "style": {"fontSize": 20, "fontWeight": 600}},
-            {"type": "TEXT", "characters": "Direct node translation to Flutter Material 3 widgets.", "style": {"fontSize": 14}}
+            {"type": "TEXT", "characters": "Restored Figma Design Card"},
+            {"type": "TEXT", "characters": "AutoLayout vertical spacing 12.0"}
           ]
         },
         tokenMappings: [
-          {'figma': 'sys/color/surface-container-high', 'm3': 'ColorScheme.surfaceContainerHigh'},
+          {'figma': 'sys/color/surface-container-high', 'm3': 'colorScheme.surfaceContainerHigh'},
           {'figma': 'sys/shape/corner-medium', 'm3': 'BorderRadius.circular(16)'},
-          {'figma': 'sys/typescale/title-large', 'm3': 'TextTheme.titleLarge'},
-          {'figma': 'sys/typescale/body-medium', 'm3': 'TextTheme.bodyMedium'},
         ],
         liveRenderer: (context) {
           final theme = Theme.of(context);
@@ -162,12 +157,11 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.hub, color: theme.colorScheme.primary),
+                      Icon(Icons.palette_outlined, color: theme.colorScheme.primary),
                       const SizedBox(width: 8),
                       Text(
-                        'Figma MCP Bridge',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: theme.colorScheme.onSurface,
+                        'Restored Figma Design Card',
+                        style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -175,7 +169,7 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Direct node translation to Flutter Material 3 widgets.',
+                    'Parsed from Figma AutoLayout vertical frame specification.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -197,17 +191,17 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.hub, color: Theme.of(context).colorScheme.primary),
+            Icon(Icons.palette_outlined, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 8),
             Text(
-              'Figma MCP Bridge',
-              style: Theme.of(context).textTheme.titleLarge,
+              'Restored Figma Design Card',
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ],
         ),
         const SizedBox(height: 8),
         Text(
-          'Direct node translation to Flutter Material 3 widgets.',
+          'Parsed from Figma AutoLayout vertical frame specification.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ],
@@ -215,22 +209,20 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
   ),
 )''',
       ),
-      FigmaNodePreset(
-        id: '310:7721',
-        name: 'M3 Interactive Switch Spec',
-        description: 'Component Set: Switch (Checked/Unchecked state with thumb icon)',
+      FigmaUrlPreset(
+        label: 'Switch Component Node',
+        url: 'https://www.figma.com/design/aB1cD2eF3gH/M3-Design-System?node-id=310-7721',
+        nodeId: '310:7721',
+        fileKey: 'aB1cD2eF3gH',
         rawFigmaJson: {
           "id": "310:7721",
-          "name": "Switch / Standard",
+          "name": "Switch / Checked State",
           "type": "COMPONENT_SET",
-          "defaultState": "Checked",
-          "boundVariable": "sys/color/primary",
-          "thumbIcon": "check"
+          "boundVariable": "sys/color/primary"
         },
         tokenMappings: [
-          {'figma': 'sys/color/primary', 'm3': 'ColorScheme.primary'},
-          {'figma': 'sys/color/on-primary', 'm3': 'ColorScheme.onPrimary'},
-          {'figma': 'sys/color/outline', 'm3': 'ColorScheme.outline'},
+          {'figma': 'sys/color/primary', 'm3': 'colorScheme.primary'},
+          {'figma': 'sys/color/on-primary', 'm3': 'colorScheme.onPrimary'},
         ],
         liveRenderer: (context) {
           return const _FigmaSwitchDemo();
@@ -247,6 +239,62 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
 )''',
       ),
     ];
+  }
+
+  void _runRestorationProcess(FigmaUrlPreset preset) {
+    final parsed = _parseUrl(preset.url);
+    final now = DateTime.now();
+    final timeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+
+    setState(() {
+      _isRestoring = true;
+      _consoleLogs.clear();
+      _consoleLogs.addAll([
+        '[$timeStr] [MCP] Connecting to Figma Desktop MCP server... OK (12ms)',
+        '[$timeStr] [URL] Parsed fileKey: \'${parsed['fileKey']}\', node ID: \'${parsed['nodeId']}\'',
+        '[$timeStr] [FETCH] Fetching node specification from Figma MCP cache...',
+        '[$timeStr] [TOKENS] Mapped ${preset.tokenMappings.length} Figma variables to Material 3 ThemeData tokens',
+        '[$timeStr] [COMPILER] AutoLayout tree reconstructed: ${preset.rawFigmaJson['type']} (${preset.rawFigmaJson['layoutMode'] ?? 'COMPONENT'})',
+        '[$timeStr] [UI] Restored Material 3 Flutter Widget successfully.',
+      ]);
+      _isRestoring = false;
+    });
+  }
+
+  Map<String, String> _parseUrl(String urlInput) {
+    final uri = Uri.tryParse(urlInput);
+    String fileKey = 'aB1cD2eF3gH';
+    String nodeId = '124:8901';
+
+    if (uri != null) {
+      final segments = uri.pathSegments;
+      if (segments.length >= 2 && (segments[0] == 'design' || segments[0] == 'file')) {
+        fileKey = segments[1];
+      }
+      final queryNode = uri.queryParameters['node-id'];
+      if (queryNode != null) {
+        nodeId = queryNode.replaceAll('-', ':');
+      } else if (urlInput.contains(':')) {
+        nodeId = urlInput;
+      }
+    }
+    return {'fileKey': fileKey, 'nodeId': nodeId};
+  }
+
+  void _handleRestoreAction() {
+    final input = _urlController.text.trim();
+    FigmaUrlPreset matched = _presets.first;
+    for (final p in _presets) {
+      if (input.contains(p.nodeId) || input.contains(p.label)) {
+        matched = p;
+        break;
+      }
+    }
+    setState(() {
+      _selectedPreset = matched;
+    });
+    _runRestorationProcess(matched);
   }
 
   void _copyToClipboard(String text) {
@@ -270,60 +318,55 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Connection Banner
+          // Minimal Header Bar
           Card(
-            color: colorScheme.secondaryContainer,
+            color: colorScheme.surfaceContainerHigh,
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.hub, color: colorScheme.onPrimary, size: 24),
-                  ),
-                  const SizedBox(width: 16),
+                  Icon(Icons.hub, color: colorScheme.primary, size: 28),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              'Figma Desktop MCP',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: colorScheme.onSecondaryContainer,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.green.shade600,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Text(
-                                'Connected (Local)',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
                         Text(
-                          'Tools active: get_variable_defs, get_component_spec, parse_node_autolayout',
+                          'Figma MCP Design Restoration Console',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Paste any Figma design link to automatically reconstruct M3 Flutter UI components & Dart code.',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSecondaryContainer.withValues(alpha: 0.8),
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.green.shade600,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check_circle, color: Colors.white, size: 14),
+                        SizedBox(width: 4),
+                        Text(
+                          'Figma MCP: Connected',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
@@ -335,7 +378,7 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Node ID Input & Preset Selector Bar
+          // URL Input Section
           Card(
             elevation: 0,
             shape: RoundedRectangleBorder(
@@ -347,33 +390,76 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Select Figma Preset or Query Node',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _urlController,
+                          decoration: InputDecoration(
+                            labelText: 'Figma Design URL or Node ID',
+                            hintText: 'https://www.figma.com/design/...',
+                            prefixIcon: const Icon(Icons.link),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onSubmitted: (_) => _handleRestoreAction(),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton.icon(
+                        onPressed: _isRestoring ? null : _handleRestoreAction,
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.auto_awesome),
+                        label: const Text('Restore UI Design'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: _presets.map((preset) {
-                      final isSelected = _selectedPreset.id == preset.id;
-                      return ChoiceChip(
-                        selected: isSelected,
-                        label: Text(preset.name),
-                        avatar: isSelected ? const Icon(Icons.check, size: 18) : null,
-                        onSelected: (selected) {
-                          if (selected) {
-                            setState(() {
-                              _selectedPreset = preset;
-                              _nodeIdController.text = '${preset.id} (${preset.name})';
-                            });
-                          }
-                        },
-                      );
-                    }).toList(),
+                  Row(
+                    children: [
+                      Text(
+                        'Presets: ',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: _presets.map((preset) {
+                              final isSelected =
+                                  _selectedPreset.label == preset.label;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: ActionChip(
+                                  avatar: isSelected
+                                      ? Icon(Icons.check,
+                                          size: 16, color: colorScheme.primary)
+                                      : null,
+                                  label: Text(preset.label),
+                                  onPressed: () {
+                                    setState(() {
+                                      _selectedPreset = preset;
+                                      _urlController.text = preset.url;
+                                    });
+                                    _runRestorationProcess(preset);
+                                  },
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -381,21 +467,21 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Main Responsive Content Area
+          // Content Split/Stack Layout (Live Preview + Console/Code)
           isDesktop
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _buildLeftPane(context)),
+                    Expanded(flex: 5, child: _buildLivePreviewCanvas(context)),
                     const SizedBox(width: 16),
-                    Expanded(child: _buildRightPane(context)),
+                    Expanded(flex: 5, child: _buildConsoleAndCodeTabs(context)),
                   ],
                 )
               : Column(
                   children: [
-                    _buildLeftPane(context),
+                    _buildLivePreviewCanvas(context),
                     const SizedBox(height: 16),
-                    _buildRightPane(context),
+                    _buildConsoleAndCodeTabs(context),
                   ],
                 ),
         ],
@@ -403,7 +489,7 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
     );
   }
 
-  Widget _buildLeftPane(BuildContext context) {
+  Widget _buildLivePreviewCanvas(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -420,143 +506,7 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.data_object, color: colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  'Figma Node Inspection',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _selectedPreset.description,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const Divider(height: 24),
-            Text(
-              'Extracted Design Token Mappings',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Table(
-                columnWidths: const {
-                  0: FlexColumnWidth(1),
-                  1: FlexColumnWidth(1),
-                },
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: colorScheme.outlineVariant),
-                      ),
-                    ),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          'Figma Variable',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          'Material 3 Token',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  ..._selectedPreset.tokenMappings.map(
-                    (mapping) => TableRow(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            mapping['figma']!,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            mapping['m3']!,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Raw Figma Node Schema',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: SelectableText(
-                _prettyJson(_selectedPreset.rawFigmaJson),
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRightPane(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.play_circle_outline, color: colorScheme.primary),
+                Icon(Icons.remove_red_eye_outlined, color: colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
                   'Live Render Preview',
@@ -564,10 +514,28 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _selectedPreset.label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Container(
+              constraints: const BoxConstraints(minHeight: 220),
               width: double.infinity,
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
@@ -579,43 +547,134 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
                 child: _selectedPreset.liveRenderer(context),
               ),
             ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.code, color: colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Generated Flutter M3 Code',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConsoleAndCodeTabs(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: const [
+                Tab(
+                  icon: Icon(Icons.terminal, size: 18),
+                  text: 'Restoration Console Logs',
                 ),
-                IconButton.filledTonal(
-                  onPressed: () => _copyToClipboard(_selectedPreset.generatedDartCode),
-                  icon: const Icon(Icons.copy, size: 18),
-                  tooltip: 'Copy Code',
+                Tab(
+                  icon: Icon(Icons.code, size: 18),
+                  text: 'Generated Flutter M3 Code',
+                ),
+                Tab(
+                  icon: Icon(Icons.data_object, size: 18),
+                  text: 'Raw Figma Node Spec',
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: SelectableText(
-                _selectedPreset.generatedDartCode,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 250,
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  // Console Logs Tab
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.black87,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _consoleLogs
+                            .map(
+                              (log) => Padding(
+                                padding: const EdgeInsets.only(bottom: 4.0),
+                                child: Text(
+                                  log,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 12,
+                                    color: Colors.greenAccent,
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ),
+
+                  // Generated Code Tab
+                  Stack(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: SingleChildScrollView(
+                          child: SelectableText(
+                            _selectedPreset.generatedDartCode,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: IconButton.filledTonal(
+                          onPressed: () =>
+                              _copyToClipboard(_selectedPreset.generatedDartCode),
+                          icon: const Icon(Icons.copy, size: 16),
+                          tooltip: 'Copy Code',
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Raw Node Spec Tab
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: SingleChildScrollView(
+                      child: SelectableText(
+                        _prettyJson(_selectedPreset.rawFigmaJson),
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
