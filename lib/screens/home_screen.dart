@@ -8,6 +8,8 @@ import 'menu_test_screen.dart';
 import 'dialogs_screen.dart';
 import 'design_system_screen.dart';
 import 'spec_status_screen.dart';
+import 'px_vs_dp_screen.dart';
+import 'figma_mcp_screen.dart';
 import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -71,6 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
           });
         },
       ),
+      const PxVsDpScreen(),
+      const FigmaMcpScreen(),
     ];
   }
 
@@ -84,47 +88,57 @@ class _HomeScreenState extends State<HomeScreen> {
       NavigationDrawerDestination(
         icon: Icon(Icons.smart_button_outlined),
         selectedIcon: Icon(Icons.smart_button),
-        label: Text('Buttons'),
+        label: SizedBox(width: 180, child: Text('Buttons', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.checklist_rtl_outlined),
         selectedIcon: Icon(Icons.checklist_rtl),
-        label: Text('Selection Controls'),
+        label: SizedBox(width: 180, child: Text('Selection Controls', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.input_outlined),
         selectedIcon: Icon(Icons.input),
-        label: Text('Inputs & Chips'),
+        label: SizedBox(width: 180, child: Text('Inputs & Chips', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.featured_play_list_outlined),
         selectedIcon: Icon(Icons.featured_play_list),
-        label: Text('Displays & Feedback'),
+        label: SizedBox(width: 180, child: Text('Displays & Feedback', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.explore_outlined),
         selectedIcon: Icon(Icons.explore),
-        label: Text('Navigation & Menus'),
+        label: SizedBox(width: 180, child: Text('Navigation & Menus', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.menu_open_outlined),
         selectedIcon: Icon(Icons.menu_open),
-        label: Text('Android Menu Test Suite'),
+        label: SizedBox(width: 180, child: Text('Android Menu Test', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.picture_in_picture_outlined),
         selectedIcon: Icon(Icons.picture_in_picture),
-        label: Text('Dialogs & Sheets'),
+        label: SizedBox(width: 180, child: Text('Dialogs & Sheets', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.dashboard_customize_outlined),
         selectedIcon: Icon(Icons.dashboard_customize),
-        label: Text('Design System'),
+        label: SizedBox(width: 180, child: Text('Design System', overflow: TextOverflow.ellipsis)),
       ),
       NavigationDrawerDestination(
         icon: Icon(Icons.fact_check_outlined),
         selectedIcon: Icon(Icons.fact_check),
-        label: Text('MD3 Spec Status'),
+        label: SizedBox(width: 180, child: Text('MD3 Spec Status', overflow: TextOverflow.ellipsis)),
+      ),
+      NavigationDrawerDestination(
+        icon: Icon(Icons.aspect_ratio_outlined),
+        selectedIcon: Icon(Icons.aspect_ratio),
+        label: SizedBox(width: 180, child: Text('PX vs DP Demo', overflow: TextOverflow.ellipsis)),
+      ),
+      NavigationDrawerDestination(
+        icon: Icon(Icons.hub_outlined),
+        selectedIcon: Icon(Icons.hub),
+        label: SizedBox(width: 180, child: Text('Figma MCP', overflow: TextOverflow.ellipsis)),
       ),
     ];
 
