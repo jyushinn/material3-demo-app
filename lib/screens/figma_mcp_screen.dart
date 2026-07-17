@@ -94,7 +94,6 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen> {
           {'figma': 'sys/typescale/label-large', 'm3': 'TextTheme.labelLarge'},
         ],
         liveRenderer: (context) {
-          final theme = Theme.of(context);
           return FilledButton.icon(
             onPressed: () {},
             style: FilledButton.styleFrom(
