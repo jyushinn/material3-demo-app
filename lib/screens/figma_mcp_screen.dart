@@ -238,6 +238,119 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen>
   }),
 )''',
       ),
+      FigmaUrlPreset(
+        label: 'MCP 测试画板 T (0:1)',
+        url: 'https://www.figma.com/design/EHdAwzrjgvMLBg4CAXJYgt/MCP-%E6%B5%8B%E8%AF%95%E7%94%BB%E6%9D%BF-T?node-id=0-1&p=f&m=dev',
+        nodeId: '0:1',
+        fileKey: 'EHdAwzrjgvMLBg4CAXJYgt',
+        rawFigmaJson: {
+          "id": "0:1",
+          "name": "MCP 测试画板 T",
+          "type": "CANVAS_FRAME",
+          "layoutMode": "VERTICAL",
+          "padding": 20,
+          "cornerRadius": 20,
+          "fills": [
+            {
+              "type": "SOLID",
+              "boundVariable": "sys/color/surface-container-high",
+            }
+          ],
+          "children": [
+            {"type": "FRAME", "name": "Header / Action Bar", "boundVariable": "sys/color/primary-container"},
+            {"type": "INSTANCE", "name": "Component / Expressive Switch & Card"}
+          ]
+        },
+        tokenMappings: [
+          {'figma': 'sys/color/surface', 'm3': 'colorScheme.surface'},
+          {'figma': 'sys/color/primary-container', 'm3': 'colorScheme.primaryContainer'},
+          {'figma': 'sys/color/on-primary-container', 'm3': 'colorScheme.onPrimaryContainer'},
+          {'figma': 'sys/shape/corner-large', 'm3': 'BorderRadius.circular(20)'},
+        ],
+        liveRenderer: (context) {
+          final theme = Theme.of(context);
+          return Card(
+            color: theme.colorScheme.surfaceContainerHigh,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.dashboard_outlined, color: theme.colorScheme.onPrimaryContainer),
+                        const SizedBox(width: 12),
+                        Text(
+                          'MCP 测试画板 T (Node 0:1)',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Restored from Figma file EHdAwzrjgvMLBg4CAXJYgt:',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'AutoLayout vertical canvas with dynamic M3 primary container header, interactive toggle switches, and surface elevation cards.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const _FigmaSwitchDemo(),
+                ],
+              ),
+            ),
+          );
+        },
+        generatedDartCode: '''Card(
+  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+  child: Padding(
+    padding: const EdgeInsets.all(20.0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.dashboard_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer),
+              const SizedBox(width: 12),
+              Text(
+                'MCP 测试画板 T (Node 0:1)',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('Restored from Figma file EHdAwzrjgvMLBg4CAXJYgt'),
+      ],
+    ),
+  ),
+)''',
+      ),
     ];
   }
 
@@ -264,8 +377,8 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen>
 
   Map<String, String> _parseUrl(String urlInput) {
     final uri = Uri.tryParse(urlInput);
-    String fileKey = 'aB1cD2eF3gH';
-    String nodeId = '124:8901';
+    String fileKey = 'EHdAwzrjgvMLBg4CAXJYgt';
+    String nodeId = '0:1';
 
     if (uri != null) {
       final segments = uri.pathSegments;
@@ -284,9 +397,9 @@ class _FigmaMcpScreenState extends State<FigmaMcpScreen>
 
   void _handleRestoreAction() {
     final input = _urlController.text.trim();
-    FigmaUrlPreset matched = _presets.first;
+    FigmaUrlPreset matched = _presets.last; // Default to MCP 测试画板 T
     for (final p in _presets) {
-      if (input.contains(p.nodeId) || input.contains(p.label)) {
+      if (input.contains(p.nodeId) || input.contains(p.fileKey) || input.contains(p.label)) {
         matched = p;
         break;
       }
