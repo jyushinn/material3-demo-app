@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'menu_customizer_controls.dart';
+import 'app_expressive_menu.dart';
 
 class CustomizableMenuPreview extends StatefulWidget {
   final MenuCustomizerConfig config;
@@ -19,6 +20,8 @@ class _CustomizableMenuPreviewState extends State<CustomizableMenuPreview> {
 
   Color _resolveSurfaceColor(ThemeData theme) {
     switch (widget.config.surfaceColor) {
+      case SurfaceColorPreset.surfaceContainerLow:
+        return theme.colorScheme.surfaceContainerLow;
       case SurfaceColorPreset.primaryContainer:
         return theme.colorScheme.primaryContainer;
       case SurfaceColorPreset.surfaceVariant:
@@ -40,26 +43,6 @@ class _CustomizableMenuPreviewState extends State<CustomizableMenuPreview> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final surfaceColor = _resolveSurfaceColor(theme);
-
-    // Build Style for MenuAnchor
-    final menuStyle = MenuStyle(
-      backgroundColor: WidgetStatePropertyAll<Color>(surfaceColor),
-      elevation: WidgetStatePropertyAll<double>(widget.config.elevation),
-      shape: WidgetStatePropertyAll<OutlinedBorder>(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(widget.config.cornerRadius),
-          side: widget.config.hasBorder
-              ? BorderSide(color: theme.colorScheme.outline, width: 1.5)
-              : BorderSide.none,
-        ),
-      ),
-      padding: widget.config.isDense
-          ? const WidgetStatePropertyAll<EdgeInsetsGeometry>(EdgeInsets.symmetric(vertical: 4))
-          : null,
-      maximumSize: widget.config.limitMaxHeight
-          ? const WidgetStatePropertyAll<Size>(Size(300, 180))
-          : null,
-    );
 
     return Card(
       elevation: 0,
@@ -88,10 +71,14 @@ class _CustomizableMenuPreviewState extends State<CustomizableMenuPreview> {
             ),
             const SizedBox(height: 20),
 
-            // Live MenuAnchor Target
-            MenuAnchor(
-              style: menuStyle,
+            // Live AppExpressiveMenu Target
+            AppExpressiveMenu(
+              cornerRadius: widget.config.cornerRadius,
+              elevation: widget.config.elevation,
+              backgroundColor: surfaceColor,
+              hasBorder: widget.config.hasBorder,
               alignmentOffset: Offset(widget.config.offsetX, widget.config.offsetY),
+              maximumSize: widget.config.limitMaxHeight ? const Size(300, 180) : null,
               builder: (BuildContext context, MenuController controller, Widget? child) {
                 return FilledButton.icon(
                   onPressed: () {
@@ -102,7 +89,7 @@ class _CustomizableMenuPreviewState extends State<CustomizableMenuPreview> {
                     }
                   },
                   icon: const Icon(Icons.menu_open),
-                  label: const Text('Open Custom Android Menu'),
+                  label: const Text('Open Custom Expressive Menu'),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -112,33 +99,38 @@ class _CustomizableMenuPreviewState extends State<CustomizableMenuPreview> {
                 );
               },
               menuChildren: [
-                MenuItemButton(
+                AppExpressiveMenuItem(
                   leadingIcon: widget.config.showLeadingIcons ? const Icon(Icons.edit_outlined) : null,
-                  trailingIcon: widget.config.showTrailingShortcuts
-                      ? Text('Ctrl+E', style: theme.textTheme.bodySmall)
-                      : null,
+                  shortcutText: widget.config.showTrailingShortcuts ? 'Ctrl+E' : null,
                   onPressed: () => _logAction('Edit Item'),
                   child: const Text('Edit Item'),
                 ),
-                MenuItemButton(
+                AppExpressiveMenuItem(
                   leadingIcon: widget.config.showLeadingIcons ? const Icon(Icons.content_copy) : null,
-                  trailingIcon: widget.config.showTrailingShortcuts
-                      ? Text('Ctrl+C', style: theme.textTheme.bodySmall)
-                      : null,
+                  shortcutText: widget.config.showTrailingShortcuts ? 'Ctrl+C' : null,
                   onPressed: () => _logAction('Copy Link'),
                   child: const Text('Copy Link'),
                 ),
 
+                // Figma Selected Node Active Vibrant Item Demo
+                AppExpressiveMenuItem(
+                  isSelected: true,
+                  leadingIcon: widget.config.showLeadingIcons ? const Icon(Icons.star) : null,
+                  shortcutText: widget.config.showTrailingShortcuts ? '⌘C' : null,
+                  onPressed: () => _logAction('Figma Selected Item (Active State)'),
+                  child: const Text('Active Item (Figma Spec)'),
+                ),
+
                 if (widget.config.hasSubmenu)
-                  SubmenuButton(
+                  AppExpressiveSubmenuItem(
                     leadingIcon: widget.config.showLeadingIcons ? const Icon(Icons.share_outlined) : null,
                     menuChildren: [
-                      MenuItemButton(
+                      AppExpressiveMenuItem(
                         leadingIcon: widget.config.showLeadingIcons ? const Icon(Icons.email_outlined) : null,
                         onPressed: () => _logAction('Share via Email'),
                         child: const Text('Share via Email'),
                       ),
-                      MenuItemButton(
+                      AppExpressiveMenuItem(
                         leadingIcon: widget.config.showLeadingIcons ? const Icon(Icons.message_outlined) : null,
                         onPressed: () => _logAction('Share via SMS'),
                         child: const Text('Share via SMS'),

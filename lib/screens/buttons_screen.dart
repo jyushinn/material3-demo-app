@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_expressive_menu.dart';
 
 class ButtonsScreen extends StatefulWidget {
   const ButtonsScreen({super.key});
@@ -722,16 +723,13 @@ class _M3SplitButton extends StatelessWidget {
             height: 24,
             color: contentColor.withValues(alpha: 0.3),
           ),
-          PopupMenuButton<String>(
+          AppExpressivePopupMenuButton<String>(
             onSelected: onMenuItemSelected,
             itemBuilder: (context) => menuItems,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Icon(
-                Icons.arrow_drop_down,
-                size: 20,
-                color: contentColor,
-              ),
+            icon: Icon(
+              Icons.arrow_drop_down,
+              size: 20,
+              color: contentColor,
             ),
           ),
         ],

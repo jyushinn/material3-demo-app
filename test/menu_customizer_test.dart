@@ -16,10 +16,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Open Custom Android Menu'), findsOneWidget);
+    expect(find.text('Open Custom Expressive Menu'), findsOneWidget);
 
     // Tap the trigger button to open menu
-    await tester.tap(find.text('Open Custom Android Menu'));
+    await tester.tap(find.text('Open Custom Expressive Menu'));
     await tester.pumpAndSettle();
 
     // Verify menu items render

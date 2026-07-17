@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 enum SurfaceColorPreset {
+  surfaceContainerLow,
   surface,
   primaryContainer,
   surfaceVariant,
@@ -31,9 +32,9 @@ class MenuCustomizerConfig {
   final bool limitMaxHeight;
 
   MenuCustomizerConfig({
-    this.cornerRadius = 12.0,
+    this.cornerRadius = 16.0,
     this.elevation = 3.0,
-    this.surfaceColor = SurfaceColorPreset.surface,
+    this.surfaceColor = SurfaceColorPreset.surfaceContainerLow,
     this.hasBorder = false,
     this.isDense = false,
     this.showLeadingIcons = true,
@@ -182,8 +183,12 @@ class MenuCustomizerControls extends StatelessWidget {
                     isExpanded: true,
                     items: const [
                       DropdownMenuItem(
+                        value: SurfaceColorPreset.surfaceContainerLow,
+                        child: Text('Surface Container Low (Figma Spec)'),
+                      ),
+                      DropdownMenuItem(
                         value: SurfaceColorPreset.surface,
-                        child: Text('Surface (Default M3)'),
+                        child: Text('Surface'),
                       ),
                       DropdownMenuItem(
                         value: SurfaceColorPreset.primaryContainer,

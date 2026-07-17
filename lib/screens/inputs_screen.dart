@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_expressive_menu.dart';
 
 class InputsScreen extends StatefulWidget {
   const InputsScreen({super.key});
@@ -166,7 +167,7 @@ class _InputsScreenState extends State<InputsScreen> {
                       ),
                 ),
                 const SizedBox(height: 12.0),
-                DropdownMenu<String>(
+                AppExpressiveDropdownMenu<String>(
                   initialSelection: _selectedCategory,
                   leadingIcon: const Icon(Icons.category),
                   label: const Text('Department Category'),
@@ -460,13 +461,8 @@ class _ContainedSearchViewState extends State<_ContainedSearchView> {
             thickness: 1,
             color: colorScheme.outlineVariant.withValues(alpha: 0.5),
           ),
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            itemCount: _filteredSuggestions.length,
-            itemBuilder: (context, index) {
-              final suggestion = _filteredSuggestions[index];
+          Column(
+            children: _filteredSuggestions.map((suggestion) {
               return ListTile(
                 leading: Icon(
                   suggestion.icon,
@@ -478,10 +474,12 @@ class _ContainedSearchViewState extends State<_ContainedSearchView> {
                 ),
                 dense: true,
                 onTap: () {
-                  _controller.text = suggestion.label;
+                  setState(() {
+                    _controller.text = suggestion.label;
+                  });
                 },
               );
-            },
+            }).toList(),
           ),
         ],
       ),

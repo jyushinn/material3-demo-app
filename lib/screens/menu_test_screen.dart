@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import '../widgets/edit_menu_comparison_card.dart';
 import '../widgets/menu_customizer_controls.dart';
 import '../widgets/customizable_menu_preview.dart';
+import '../widgets/expressive_menu_platform_view.dart';
+import '../widgets/app_expressive_menu.dart';
 
 class MenuTestScreen extends StatefulWidget {
   const MenuTestScreen({super.key});
@@ -18,7 +20,7 @@ class _MenuTestScreenState extends State<MenuTestScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -91,6 +93,10 @@ class _MenuTestScreenState extends State<MenuTestScreen> with SingleTickerProvid
                 icon: Icon(Icons.web_asset),
                 text: 'Desktop MenuBar (M3 Specs)',
               ),
+              Tab(
+                icon: Icon(Icons.widgets_outlined),
+                text: 'PlatformView Expressive Menu',
+              ),
             ],
           ),
           const SizedBox(height: 20),
@@ -140,8 +146,10 @@ class _MenuTestScreenState extends State<MenuTestScreen> with SingleTickerProvid
                     ],
                   );
                 }
-              } else {
+              } else if (_tabController.index == 2) {
                 return const _NativeMenuBarDemo();
+              } else {
+                return const ExpressiveMenuPlatformView();
               }
             },
           ),
@@ -182,56 +190,56 @@ class _NativeMenuBarDemo extends StatelessWidget {
             const SizedBox(height: 16),
             MenuBar(
               children: [
-                SubmenuButton(
+                AppExpressiveSubmenuItem(
                   menuChildren: [
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.note_add_outlined),
-                      shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true),
+                      shortcutText: 'Ctrl+N',
                       onPressed: () {},
                       child: const Text('New File'),
                     ),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.folder_open_outlined),
-                      shortcut: const SingleActivator(LogicalKeyboardKey.keyO, control: true),
+                      shortcutText: 'Ctrl+O',
                       onPressed: () {},
                       child: const Text('Open Project...'),
                     ),
                     const Divider(),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.save_outlined),
-                      shortcut: const SingleActivator(LogicalKeyboardKey.keyS, control: true),
+                      shortcutText: 'Ctrl+S',
                       onPressed: () {},
                       child: const Text('Save'),
                     ),
                   ],
                   child: const Text('File'),
                 ),
-                SubmenuButton(
+                AppExpressiveSubmenuItem(
                   menuChildren: [
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.undo),
-                      shortcut: const SingleActivator(LogicalKeyboardKey.keyZ, control: true),
+                      shortcutText: 'Ctrl+Z',
                       onPressed: () {},
                       child: const Text('Undo'),
                     ),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.redo),
-                      shortcut: const SingleActivator(LogicalKeyboardKey.keyY, control: true),
+                      shortcutText: 'Ctrl+Y',
                       onPressed: () {},
                       child: const Text('Redo'),
                     ),
                     const Divider(),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.content_cut),
                       onPressed: () {},
                       child: const Text('Cut'),
                     ),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.content_copy),
                       onPressed: () {},
                       child: const Text('Copy'),
                     ),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.content_paste),
                       onPressed: () {},
                       child: const Text('Paste'),
@@ -239,26 +247,26 @@ class _NativeMenuBarDemo extends StatelessWidget {
                   ],
                   child: const Text('Edit'),
                 ),
-                SubmenuButton(
+                AppExpressiveSubmenuItem(
                   menuChildren: [
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.zoom_in),
                       onPressed: () {},
                       child: const Text('Zoom In'),
                     ),
-                    MenuItemButton(
+                    AppExpressiveMenuItem(
                       leadingIcon: const Icon(Icons.zoom_out),
                       onPressed: () {},
                       child: const Text('Zoom Out'),
                     ),
-                    SubmenuButton(
+                    AppExpressiveSubmenuItem(
                       leadingIcon: const Icon(Icons.palette),
                       menuChildren: [
-                        MenuItemButton(
+                        AppExpressiveMenuItem(
                           onPressed: () {},
                           child: const Text('Light Mode'),
                         ),
-                        MenuItemButton(
+                        AppExpressiveMenuItem(
                           onPressed: () {},
                           child: const Text('Dark Mode'),
                         ),

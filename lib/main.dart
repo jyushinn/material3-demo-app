@@ -21,7 +21,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Material 3 Components Showcase',
+      title: 'OS UI Kit Playground',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(_seedColor, _systemType),
       darkTheme: AppTheme.darkTheme(_seedColor, _systemType),

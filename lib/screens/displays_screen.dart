@@ -502,14 +502,9 @@ class _DisplaysScreenState extends State<DisplaysScreen> {
                   ),
                 ),
                 const SizedBox(height: 8.0),
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  clipBehavior: Clip.antiAlias,
+                SizedBox(
+                  height: _reorderableItems.length * 56.0,
                   child: ReorderableListView.builder(
-                    shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     buildDefaultDragHandles: false,
                     itemCount: _reorderableItems.length,

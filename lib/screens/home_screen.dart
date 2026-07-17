@@ -12,6 +12,7 @@ import 'px_vs_dp_screen.dart';
 import 'figma_mcp_screen.dart';
 import 'search_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_expressive_menu.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isDark;
@@ -87,76 +88,36 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLargeScreen = MediaQuery.of(context).size.width > 800;
+    final width = MediaQuery.of(context).size.width;
+    final bool isWide = width > 640;
 
-    // List of navigation destinations
-    const destinations = <NavigationDrawerDestination>[
-      NavigationDrawerDestination(
-        icon: Icon(Icons.smart_button_outlined),
-        selectedIcon: Icon(Icons.smart_button),
-        label: SizedBox(width: 180, child: Text('Buttons', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.checklist_rtl_outlined),
-        selectedIcon: Icon(Icons.checklist_rtl),
-        label: SizedBox(width: 180, child: Text('Selection Controls', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.input_outlined),
-        selectedIcon: Icon(Icons.input),
-        label: SizedBox(width: 180, child: Text('Inputs & Chips', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.featured_play_list_outlined),
-        selectedIcon: Icon(Icons.featured_play_list),
-        label: SizedBox(width: 180, child: Text('Displays & Feedback', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.explore_outlined),
-        selectedIcon: Icon(Icons.explore),
-        label: SizedBox(width: 180, child: Text('Navigation & Menus', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.menu_open_outlined),
-        selectedIcon: Icon(Icons.menu_open),
-        label: SizedBox(width: 180, child: Text('Android Menu Test', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.picture_in_picture_outlined),
-        selectedIcon: Icon(Icons.picture_in_picture),
-        label: SizedBox(width: 180, child: Text('Dialogs & Sheets', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.dashboard_customize_outlined),
-        selectedIcon: Icon(Icons.dashboard_customize),
-        label: SizedBox(width: 180, child: Text('Design System', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.fact_check_outlined),
-        selectedIcon: Icon(Icons.fact_check),
-        label: SizedBox(width: 180, child: Text('MD3 Spec Status', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.aspect_ratio_outlined),
-        selectedIcon: Icon(Icons.aspect_ratio),
-        label: SizedBox(width: 180, child: Text('PX vs DP Demo', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.hub_outlined),
-        selectedIcon: Icon(Icons.hub),
-        label: SizedBox(width: 180, child: Text('Design to Code', overflow: TextOverflow.ellipsis)),
-      ),
-      NavigationDrawerDestination(
-        icon: Icon(Icons.search_outlined),
-        selectedIcon: Icon(Icons.search),
-        label: SizedBox(width: 180, child: Text('Search & M3 Search', overflow: TextOverflow.ellipsis)),
-      ),
+    const navItems = [
+      (icon: Icons.smart_button_outlined, selectedIcon: Icons.smart_button, label: 'Buttons'),
+      (icon: Icons.checklist_rtl_outlined, selectedIcon: Icons.checklist_rtl, label: 'Selection Controls'),
+      (icon: Icons.input_outlined, selectedIcon: Icons.input, label: 'Inputs & Chips'),
+      (icon: Icons.featured_play_list_outlined, selectedIcon: Icons.featured_play_list, label: 'Displays & Feedback'),
+      (icon: Icons.explore_outlined, selectedIcon: Icons.explore, label: 'Navigation & Menus'),
+      (icon: Icons.menu_open_outlined, selectedIcon: Icons.menu_open, label: 'Android Menu Test'),
+      (icon: Icons.picture_in_picture_outlined, selectedIcon: Icons.picture_in_picture, label: 'Dialogs & Sheets'),
+      (icon: Icons.dashboard_customize_outlined, selectedIcon: Icons.dashboard_customize, label: 'Design System'),
+      (icon: Icons.fact_check_outlined, selectedIcon: Icons.fact_check, label: 'MD3 Spec Status'),
+      (icon: Icons.aspect_ratio_outlined, selectedIcon: Icons.aspect_ratio, label: 'PX vs DP Demo'),
+      (icon: Icons.hub_outlined, selectedIcon: Icons.hub, label: 'Design to Code'),
+      (icon: Icons.search_outlined, selectedIcon: Icons.search, label: 'Search & M3 Search'),
     ];
+
+    final drawerDestinations = navItems.map((item) {
+      return NavigationDrawerDestination(
+        icon: Icon(item.icon),
+        selectedIcon: Icon(item.selectedIcon),
+        label: SizedBox(width: 180, child: Text(item.label, overflow: TextOverflow.ellipsis)),
+      );
+    }).toList();
 
     // Build the menu of seed colors
     Widget buildColorSelector() {
       final isDynamic = (widget.systemType ?? ColorSystemType.brand) == ColorSystemType.dynamicSeed;
-      return PopupMenuButton<Color>(
+      return AppExpressivePopupMenuButton<Color>(
         enabled: isDynamic,
         icon: Icon(
           Icons.color_lens_outlined,
@@ -200,16 +161,16 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    // Left Navigation Drawer Widget
-    Widget buildDrawer() {
+    // Left Navigation Drawer Widget (For Mobile Modal)
+    Widget buildDrawer(BuildContext context) {
       return NavigationDrawer(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (int index) {
           setState(() {
             _selectedIndex = index;
           });
-          // Close drawer on small screen when clicked
-          if (!isLargeScreen) {
+          // Close drawer on small screen when clicked if open
+          if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
             Navigator.pop(context);
           }
         },
@@ -217,14 +178,14 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 20, 16, 10),
             child: Text(
-              'Material 3 Gallery',
+              'OS UI Kit Playground',
               style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.bold,
                   ),
             ),
           ),
-          ...destinations,
+          ...drawerDestinations,
           const Divider(indent: 28, endIndent: 28),
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 10, 16, 10),
@@ -243,6 +204,12 @@ class _HomeScreenState extends State<HomeScreen> {
               value: widget.isDark,
               onChanged: widget.onDarkChanged,
             ),
+          ),
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 28.0),
+            leading: const Icon(Icons.color_lens_outlined),
+            title: const Text('Seed Color Palette'),
+            trailing: buildColorSelector(),
           ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 28.0),
@@ -272,30 +239,42 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Material 3 Components'),
-        actions: [
-          buildColorSelector(),
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            tooltip: 'Toggle Theme Mode',
-            onPressed: () => widget.onDarkChanged(!widget.isDark),
-          ),
-          const SizedBox(width: 8.0),
-        ],
-      ),
-      drawer: isLargeScreen ? null : buildDrawer(),
+      drawer: isWide ? null : Builder(builder: (ctx) => buildDrawer(ctx)),
       body: Row(
         children: [
-          if (isLargeScreen) ...[
-            buildDrawer(),
+          if (isWide) ...[
+            Builder(builder: (ctx) => buildDrawer(ctx)),
             const VerticalDivider(width: 1, thickness: 1),
           ],
           Expanded(
-            child: SafeArea(
-              child: IndexedStack(
-                index: _selectedIndex,
-                children: _screens,
+            child: Scaffold(
+              appBar: AppBar(
+                automaticallyImplyLeading: false,
+                leading: isWide
+                    ? null
+                    : Builder(
+                        builder: (ctx) => IconButton(
+                          icon: const Icon(Icons.menu),
+                          tooltip: 'Open Navigation Drawer',
+                          onPressed: () => Scaffold.of(ctx).openDrawer(),
+                        ),
+                      ),
+                title: Text(navItems[_selectedIndex].label),
+                actions: [
+                  IconButton(
+                    icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
+                    tooltip: 'Toggle Theme Mode',
+                    onPressed: () => widget.onDarkChanged(!widget.isDark),
+                  ),
+                  const SizedBox(width: 8.0),
+                ],
+              ),
+              body: SafeArea(
+                top: false,
+                child: IndexedStack(
+                  index: _selectedIndex,
+                  children: _screens,
+                ),
               ),
             ),
           ),

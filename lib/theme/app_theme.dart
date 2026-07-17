@@ -71,26 +71,104 @@ class AppTheme {
   );
 
   static ThemeData lightTheme(Color seedColor, ColorSystemType? systemType) {
+    final colorScheme = (systemType ?? ColorSystemType.brand) == ColorSystemType.brand
+        ? _brandLightTheme
+        : ColorScheme.fromSeed(
+            seedColor: seedColor,
+            brightness: Brightness.light,
+          );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: (systemType ?? ColorSystemType.brand) == ColorSystemType.brand
-          ? _brandLightTheme
-          : ColorScheme.fromSeed(
-              seedColor: seedColor,
-              brightness: Brightness.light,
-            ),
+      colorScheme: colorScheme,
+      popupMenuTheme: PopupMenuThemeData(
+        color: colorScheme.surfaceContainerLow,
+        elevation: 3.0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow),
+          elevation: const WidgetStatePropertyAll<double>(3.0),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+          ),
+        ),
+      ),
+      menuButtonTheme: MenuButtonThemeData(
+        style: MenuItemButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        ),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow),
+          elevation: const WidgetStatePropertyAll<double>(3.0),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+          ),
+        ),
+      ),
     );
   }
 
   static ThemeData darkTheme(Color seedColor, ColorSystemType? systemType) {
+    final colorScheme = (systemType ?? ColorSystemType.brand) == ColorSystemType.brand
+        ? _brandDarkTheme
+        : ColorScheme.fromSeed(
+            seedColor: seedColor,
+            brightness: Brightness.dark,
+          );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: (systemType ?? ColorSystemType.brand) == ColorSystemType.brand
-          ? _brandDarkTheme
-          : ColorScheme.fromSeed(
-              seedColor: seedColor,
-              brightness: Brightness.dark,
-            ),
+      colorScheme: colorScheme,
+      popupMenuTheme: PopupMenuThemeData(
+        color: colorScheme.surfaceContainerLow,
+        elevation: 3.0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow),
+          elevation: const WidgetStatePropertyAll<double>(3.0),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+          ),
+        ),
+      ),
+      menuButtonTheme: MenuButtonThemeData(
+        style: MenuItemButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        ),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll<Color>(colorScheme.surfaceContainerLow),
+          elevation: const WidgetStatePropertyAll<double>(3.0),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+          ),
+        ),
+      ),
     );
   }
 
