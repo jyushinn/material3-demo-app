@@ -5,10 +5,11 @@ enum DesktopLayout { centeredDialog, anchoredPopover }
 
 /// Design Tokens for panel transitions
 class AppMotionTokens {
-  static const Duration entranceDuration = Duration(milliseconds: 300);
+  static const Duration entranceDuration = Duration(milliseconds: 400);
+  static const Duration exitDuration = Duration(milliseconds: 200);
   static const Duration snapDuration = Duration(milliseconds: 250);
-  static const Curve scaleCurve = Curves.easeOutBack;
-  static const Curve slideCurve = Curves.easeOutCubic;
+  static const Curve scaleCurve = Cubic(0.05, 0.7, 0.1, 1.0);
+  static const Curve slideCurve = Cubic(0.2, 0.0, 0.0, 1.0);
 }
 
 void showAdaptivePanel({
@@ -34,6 +35,7 @@ void showAdaptivePanel({
   animController = AnimationController(
     vsync: ticker,
     duration: entranceDuration ?? AppMotionTokens.entranceDuration,
+    reverseDuration: AppMotionTokens.exitDuration,
   );
 
   void dismiss() {
