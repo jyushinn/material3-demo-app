@@ -43,7 +43,6 @@ class _AlarmFormContentState extends State<AlarmFormContent> {
               onPressed: widget.onCancel,
               icon: const Icon(Icons.close),
               color: theme.colorScheme.error,
-              tooltip: 'Cancel',
             ),
             title: Text(
               'New Alarm',
@@ -65,7 +64,6 @@ class _AlarmFormContentState extends State<AlarmFormContent> {
                 },
                 icon: const Icon(Icons.check),
                 color: theme.colorScheme.primary,
-                tooltip: 'Save',
               ),
             ],
           ),

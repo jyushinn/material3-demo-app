@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m3_demo_app/widgets/adaptive_panel.dart';
+import 'package:m3_demo_app/widgets/d_sheets.dart';
 
 void main() {
-  testWidgets('AdaptivePanel overrides compile and render', (WidgetTester tester) async {
+  testWidgets('DSheets overrides compile and render', (WidgetTester tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: Builder(
           builder: (context) {
             return ElevatedButton(
               onPressed: () {
-                showAdaptivePanel(
+                showDSheet(
                   context: context,
                   entranceDuration: const Duration(milliseconds: 150),
                   scaleCurve: Curves.easeInCirc,

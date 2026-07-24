@@ -15,25 +15,33 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
-class ComposeMenuViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
+class ComposeMenuViewFactory(private val activity: FlutterFragmentActivity) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
         val creationParams = args as? Map<String, Any>
-        return ComposeMenuView(context, viewId, creationParams)
+        return ComposeMenuView(activity, context, viewId, creationParams)
     }
 }
 
 class ComposeMenuView(
+    private val activity: FlutterFragmentActivity,
     private val context: Context,
     id: Int,
     creationParams: Map<String, Any>?
 ) : PlatformView {
 
     private val composeView = ComposeView(context).apply {
+        setViewTreeLifecycleOwner(activity)
+        setViewTreeSavedStateRegistryOwner(activity)
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             MaterialTheme {
                 ExpressiveMenuDemo()
@@ -60,96 +68,80 @@ fun ExpressiveMenuDemo() {
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(4.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(12.dp)
         ) {
             Text(
-                text = "Native Jetpack Compose M3 Expressive Menu",
-                style = MaterialTheme.typography.titleMedium,
+                text = "Native Android Compose Expressive Menu",
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Embedded via AndroidView (PlatformView)",
+                text = "Material 3 Expressive spring motion & menu item shapes",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(16.dp))
 
-            Box(
-                modifier = Modifier.wrapContentSize(Alignment.TopStart)
-            ) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Box(modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { expanded = true },
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.MoreVert, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(selectedOption)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(selectedOption)
+                        Icon(Icons.Default.MoreVert, contentDescription = "Menu")
+                    }
                 }
 
                 DropdownMenu(
                     expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    shape = RoundedCornerShape(16.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    onDismissRequest = { expanded = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Edit & Format") },
+                        text = { Text("Edit Item") },
                         leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-                        trailingIcon = { Text("⌘E", style = MaterialTheme.typography.labelSmall) },
                         onClick = {
-                            selectedOption = "Edit & Format"
+                            selectedOption = "Edit Selected"
                             expanded = false
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Duplicate Item") },
+                        text = { Text("Copy Content") },
                         leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                         onClick = {
-                            selectedOption = "Duplicate Item"
+                            selectedOption = "Copy Selected"
                             expanded = false
                         }
                     )
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     DropdownMenuItem(
-                        text = { Text("Share Component") },
+                        text = { Text("Share Link") },
                         leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
-                        trailingIcon = {
-                            Badge(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ) {
-                                Text("New")
-                            }
-                        },
                         onClick = {
-                            selectedOption = "Share Component"
+                            selectedOption = "Share Selected"
                             expanded = false
                         }
                     )
+                    HorizontalDivider()
                     DropdownMenuItem(
-                        text = {
-                            Text(
-                                "Delete Action",
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Outlined.Delete,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                        },
+                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                         onClick = {
-                            selectedOption = "Delete Action"
+                            selectedOption = "Delete Selected"
                             expanded = false
                         }
                     )

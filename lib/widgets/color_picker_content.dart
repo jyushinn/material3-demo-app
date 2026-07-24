@@ -40,7 +40,6 @@ class ColorPickerContent extends StatelessWidget {
             leading: IconButton(
               icon: const Icon(Icons.close),
               onPressed: onClose,
-              tooltip: 'Close',
             ),
             title: Text(
               'Select Theme Color',

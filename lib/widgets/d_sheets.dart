@@ -5,16 +5,17 @@ enum DesktopLayout { centeredDialog, anchoredPopover }
 
 /// Design Tokens for panel transitions
 class AppMotionTokens {
-  static const Duration entranceDuration = Duration(milliseconds: 400);
-  static const Duration exitDuration = Duration(milliseconds: 200);
+  static const Duration entranceDuration = Duration(milliseconds: 300);
   static const Duration snapDuration = Duration(milliseconds: 250);
-  static const Curve scaleCurve = Cubic(0.05, 0.7, 0.1, 1.0);
-  static const Curve slideCurve = Cubic(0.2, 0.0, 0.0, 1.0);
+  static const Curve scaleCurve = Curves.easeOutBack;
+  static const Curve slideCurve = Curves.easeOutCubic;
 }
 
-void showAdaptivePanel({
+void showDSheet({
   required BuildContext context,
   required Widget Function(VoidCallback onClose) builder,
+  String? title,
+  VoidCallback? onConfirm,
   List<double> detents = const [0.5, 0.88, 1.0],
   bool isDraggable = true,
   DesktopLayout desktopLayout = DesktopLayout.centeredDialog,
@@ -35,7 +36,6 @@ void showAdaptivePanel({
   animController = AnimationController(
     vsync: ticker,
     duration: entranceDuration ?? AppMotionTokens.entranceDuration,
-    reverseDuration: AppMotionTokens.exitDuration,
   );
 
   void dismiss() {
@@ -48,7 +48,9 @@ void showAdaptivePanel({
 
   overlayEntry = OverlayEntry(
     builder: (context) {
-      return AdaptivePanel(
+      return DSheets(
+        title: title,
+        onConfirm: onConfirm,
         detents: detents,
         isDraggable: isDraggable,
         desktopLayout: desktopLayout,
@@ -69,8 +71,10 @@ void showAdaptivePanel({
   animController.forward();
 }
 
-class AdaptivePanel extends StatefulWidget {
+class DSheets extends StatefulWidget {
   final Widget Function(VoidCallback onClose) childBuilder;
+  final String? title;
+  final VoidCallback? onConfirm;
   final List<double> detents;
   final bool isDraggable;
   final DesktopLayout desktopLayout;
@@ -83,9 +87,11 @@ class AdaptivePanel extends StatefulWidget {
   final VoidCallback onClose;
   final AnimationController animationController;
 
-  const AdaptivePanel({
+  const DSheets({
     super.key,
     required this.childBuilder,
+    this.title,
+    this.onConfirm,
     required this.detents,
     required this.isDraggable,
     required this.desktopLayout,
@@ -100,10 +106,10 @@ class AdaptivePanel extends StatefulWidget {
   });
 
   @override
-  State<AdaptivePanel> createState() => _AdaptivePanelState();
+  State<DSheets> createState() => _DSheetsState();
 }
 
-class _AdaptivePanelState extends State<AdaptivePanel>
+class _DSheetsState extends State<DSheets>
     with SingleTickerProviderStateMixin {
   final GlobalKey _cardKey = GlobalKey();
   double _dragStartY = 0.0;
@@ -111,16 +117,15 @@ class _AdaptivePanelState extends State<AdaptivePanel>
   late double _currentDetent;
   late AnimationController _snapController;
 
-  // ✅ Nullable — no addListener(setState) needed; AnimatedBuilder drives updates
   Animation<double>? _snapAnimation;
-
-  // ✅ Content built exactly once in initState.
-  //    RepaintBoundary caches the GPU layer — no repaint during geometry-only animations.
   late Widget _cachedChild;
+
+  late DateTime _createdAt;
 
   @override
   void initState() {
     super.initState();
+    _createdAt = DateTime.now();
     _currentDetent = widget.detents.isNotEmpty ? widget.detents.first : 0.5;
     _cachedChild = RepaintBoundary(
       child: widget.childBuilder(widget.onClose),
@@ -142,6 +147,7 @@ class _AdaptivePanelState extends State<AdaptivePanel>
   void _handleGlobalPointerEvent(PointerEvent event) {
     if (event is! PointerDownEvent) return;
     if (widget.desktopLayout != DesktopLayout.anchoredPopover) return;
+    if (DateTime.now().difference(_createdAt).inMilliseconds < 300) return;
 
     final RenderBox? renderBox =
         _cardKey.currentContext?.findRenderObject() as RenderBox?;
@@ -164,8 +170,6 @@ class _AdaptivePanelState extends State<AdaptivePanel>
 
   void _handleDragStart(DragStartDetails details) {
     if (!widget.isDraggable) return;
-    // ✅ If a snap is mid-flight, capture the current animated position before interrupting.
-    //    This prevents a jump when the user grabs the sheet while it's snapping.
     if (_snapController.isAnimating && _snapAnimation != null) {
       _currentDetent = _snapAnimation!.value;
       _snapController.stop();
@@ -179,9 +183,6 @@ class _AdaptivePanelState extends State<AdaptivePanel>
     if (!widget.isDraggable) return;
     final deltaY = details.globalPosition.dy - _dragStartY;
     final deltaValue = deltaY / maxHeight;
-    // setState here is fine — this is direct user interaction, not background animation.
-    // _snapAnimation is null during drag (cleared in _handleDragStart), so the
-    // AnimatedBuilder reads _currentDetent correctly.
     setState(() {
       _currentDetent = (_dragStartDetent - deltaValue).clamp(0.1, 1.0);
     });
@@ -220,7 +221,6 @@ class _AdaptivePanelState extends State<AdaptivePanel>
     final double start = _currentDetent;
     _snapController.reset();
 
-    // ✅ No addListener(setState) — Listenable.merge in AnimatedBuilder handles ticks.
     _snapAnimation = Tween<double>(begin: start, end: targetDetent).animate(
       CurvedAnimation(
         parent: _snapController,
@@ -228,10 +228,49 @@ class _AdaptivePanelState extends State<AdaptivePanel>
       ),
     );
     _snapController.forward().whenComplete(() {
-      // Sync _currentDetent so the next drag starts from the correct position.
       _currentDetent = targetDetent;
       _snapAnimation = null;
     });
+  }
+
+  Widget _buildTopAppBarHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: widget.onClose,
+                tooltip: '关闭',
+              ),
+              const SizedBox(width: 8.0),
+              Expanded(
+                child: Text(
+                  widget.title!,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.check),
+                onPressed: widget.onConfirm ?? widget.onClose,
+                color: theme.colorScheme.primary,
+                tooltip: '确定',
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+      ],
+    );
   }
 
   @override
@@ -244,7 +283,6 @@ class _AdaptivePanelState extends State<AdaptivePanel>
       if (widget.desktopLayout == DesktopLayout.centeredDialog) {
         return AnimatedBuilder(
           animation: widget.animationController,
-          // ✅ Pre-built content passed as child — AnimatedBuilder reuses it without rebuilding.
           child: Container(
             key: _cardKey,
             width: 450,
@@ -262,7 +300,12 @@ class _AdaptivePanelState extends State<AdaptivePanel>
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(28),
-              child: _cachedChild,
+              child: Column(
+                children: [
+                  if (widget.title != null) _buildTopAppBarHeader(context),
+                  Expanded(child: _cachedChild),
+                ],
+              ),
             ),
           ),
           builder: (context, child) {
@@ -287,7 +330,7 @@ class _AdaptivePanelState extends State<AdaptivePanel>
                         parent: widget.animationController,
                         curve: widget.scaleCurve ?? AppMotionTokens.scaleCurve,
                       ),
-                      child: child!, // ✅ Reused — zero content rebuild during scale animation
+                      child: child!,
                     ),
                   ),
                 ),
@@ -320,7 +363,7 @@ class _AdaptivePanelState extends State<AdaptivePanel>
             Positioned(
               child: CompositedTransformFollower(
                 link: widget.layerLink,
-                showWhenUnlinked: false,
+                showWhenUnlinked: true,
                 offset: Offset(offsetOffsetHorizontal, offsetOffsetVertical),
                 child: Material(
                   color: Colors.transparent,
@@ -351,7 +394,12 @@ class _AdaptivePanelState extends State<AdaptivePanel>
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20),
-                        child: _cachedChild, // ✅ Cached — no rebuild on scale animation
+                        child: Column(
+                          children: [
+                            if (widget.title != null) _buildTopAppBarHeader(context),
+                            Expanded(child: _cachedChild),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -365,16 +413,13 @@ class _AdaptivePanelState extends State<AdaptivePanel>
 
     // Mobile Snapping Bottom Sheet (Docked or Floating)
     return AnimatedBuilder(
-      // ✅ Merge both controllers into one listener.
-      //    Snap animation no longer needs setState — AnimatedBuilder drives all updates.
       animation: Listenable.merge([widget.animationController, _snapController]),
-      child: _cachedChild, // ✅ Content built once, passed through unchanged every frame
+      child: _cachedChild,
       builder: (context, child) {
         final curveToUse = widget.slideCurve ?? AppMotionTokens.slideCurve;
         final heightFactor = CurveTween(curve: curveToUse)
             .transform(widget.animationController.value);
 
-        // ✅ Read animated value directly — no setState round-trip
         final double activeDetent =
             _snapAnimation != null ? _snapAnimation!.value : _currentDetent;
 
@@ -452,10 +497,11 @@ class _AdaptivePanelState extends State<AdaptivePanel>
                           )
                         else
                           const SizedBox(height: 16.0),
+                        if (widget.title != null) _buildTopAppBarHeader(context),
                         Expanded(
                           child: ClipRRect(
                             borderRadius: borderRadius,
-                            child: child!, // ✅ Zero-cost content reference every animation frame
+                            child: child!,
                           ),
                         ),
                       ],

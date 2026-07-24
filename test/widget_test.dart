@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pump(const Duration(milliseconds: 500));
 
-    // Verify that our home screen launches and has "Buttons" navigation destination
-    expect(find.text('Buttons'), findsWidgets);
+    // Verify that our home screen launches and has "按钮 (Buttons)" navigation destination
+    expect(find.text('按钮 (Buttons)'), findsWidgets);
   });
 }
